@@ -1,0 +1,33 @@
+# 依赖
+node_modules
+
+# 构建产物
+dist
+
+# IDE / 工具缓存
+.pai
+.swc
+.vscode
+.idea
+
+# 小程序本地私密配置
+project.private.config.json
+
+# 环境变量
+.env
+.env.local
+.env.*.local
+
+# 日志
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 压缩包
+*.tgz
+*.zip

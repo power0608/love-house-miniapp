@@ -1,0 +1,3215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>恋爱小屋小程序软件 V1.0 源程序</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  body { margin: 0; font-family: "Cascadia Mono", Consolas, "Courier New", monospace; }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  .header {
+    font-family: SimSun, serif; font-size: 10.5pt; color: #333;
+    border-bottom: 1px solid #999; padding-bottom: 4px; margin-bottom: 8px;
+    text-align: center;
+  }
+  pre {
+    margin: 0; white-space: pre-wrap; word-break: break-all;
+    font-size: 8pt; line-height: 1.28; color: #000;
+  }
+  @media print { .tip { display: none; } }
+  .tip {
+    font-family: "Microsoft YaHei", sans-serif; background: #fff8e1;
+    border: 1px solid #f0c040; padding: 12px 16px; margin: 16px;
+    font-size: 14px; border-radius: 6px;
+  }
+</style>
+</head>
+<body>
+<div class="tip">
+  导出 PDF 方法：本页面按 A4 排版（每页 50 行）。按 Ctrl+P 打开打印 → 打印机选「另存为 PDF」→ 纸张 A4、边距「默认」→ 保存。<br>
+  上传版权中心时请使用导出的 PDF，本提示页不会出现在 PDF 中。
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 1 页 / 共 60 页</div>
+<pre>// ==================== src/app.config.ts ====================
+export default defineAppConfig({
+  pages: [
+    'pages/home/index',
+    'pages/plan/index',
+    'pages/whisper/index',
+    'pages/mine/index',
+    'pages/bind/index',
+    'pages/plan-edit/index'
+  ],
+  window: {
+    backgroundTextStyle: 'light',
+    navigationBarBackgroundColor: '#fff5f6',
+    navigationBarTitleText: '恋爱小屋',
+    navigationBarTextStyle: 'black'
+  },
+  tabBar: {
+    color: '#a8a8b8',
+    selectedColor: '#ff6b81',
+    backgroundColor: '#ffffff',
+    borderStyle: 'white',
+    list: [
+      {
+        pagePath: 'pages/home/index',
+        text: '首页',
+        iconPath: 'assets/tabbar/home.png',
+        selectedIconPath: 'assets/tabbar/home-selected.png'
+      },
+      {
+        pagePath: 'pages/plan/index',
+        text: '计划',
+        iconPath: 'assets/tabbar/plan.png',
+        selectedIconPath: 'assets/tabbar/plan-selected.png'
+      },
+      {
+        pagePath: 'pages/whisper/index',
+        text: '悄悄话',
+        iconPath: 'assets/tabbar/whisper.png',
+        selectedIconPath: 'assets/tabbar/whisper-selected.png'
+      },
+      {
+        pagePath: 'pages/mine/index',
+        text: '我的',
+        iconPath: 'assets/tabbar/mine.png',
+        selectedIconPath: 'assets/tabbar/mine-selected.png'
+      }
+    ]
+  }
+})
+</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 2 页 / 共 60 页</div>
+<pre>// ==================== src/app.tsx ====================
+import React from 'react'
+import { useDidShow, useDidHide } from '@tarojs/taro'
+import { UserProvider } from './store/user'
+import './app.scss'
+
+function App(props: { children: React.ReactNode }) {
+  useDidShow(() =&gt; {})
+
+  useDidHide(() =&gt; {})
+
+  return &lt;UserProvider&gt;{props.children}&lt;/UserProvider&gt;
+}
+
+export default App
+
+// ==================== src/types/index.ts ====================
+// ============================================
+// 全局类型定义
+// ============================================
+
+/** 伴侣信息 */
+export interface PartnerInfo {
+  openid: string
+  nickname: string
+  avatar: string
+}
+
+/** 用户信息 */
+export interface UserInfo {
+  openid: string
+  nickname: string
+  avatar: string
+  inviteCode: string
+  partner: PartnerInfo | null
+  /** 绑定时间戳（作为在一起纪念日的默认值） */
+  bindTime: number
+  /** 在一起的日期（自己填，时间戳；0 表示未设置，回退用 bindTime） */
+  anniversary: number
+}
+
+/** 计划表格中的一项 */
+export interface PlanItem {
+  id: string
+  /** 时间，如 08:00 */
+  time: string
+  /** 事项 */
+  title: string
+  /** 备注 */
+  note: string</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 3 页 / 共 60 页</div>
+<pre>  /** 是否完成 */
+  done: boolean
+}
+
+/** 一份计划表（某用户某天） */
+export interface PlanDoc {
+  _id: string
+  openid: string
+  nickname: string
+  avatar: string
+  /** 日期，格式 YYYY-MM-DD */
+  date: string
+  items: PlanItem[]
+  updateTime: number
+}
+
+/** 打卡类型 */
+export type CheckinType = 'morning' | 'night'
+
+/** 早安/晚安打卡记录 */
+export interface Checkin {
+  _id: string
+  openid: string
+  nickname: string
+  avatar: string
+  type: CheckinType
+  date: string
+  createTime: number
+}
+
+/** 悄悄话 */
+export interface Whisper {
+  _id: string
+  openid: string
+  nickname: string
+  avatar: string
+  content: string
+  createTime: number
+  /** 我发出的消息：对方是否已读 */
+  read?: boolean
+  /** 该消息已被发送者撤回 */
+  recalled?: boolean
+  /** 图片表情消息的 dataURL（非空则为图片消息） */
+  image?: string
+}
+
+/** 我的表情包收藏 */
+export interface Sticker {
+  _id: string
+  image: string</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 4 页 / 共 60 页</div>
+<pre>}
+
+/** 悄悄话页数据：消息列表 + 未读数 + 聊天火花 */
+export interface WhisperFeed {
+  list: Whisper[]
+  /** 对方发给我、我还没读的数量 */
+  unreadCount: number
+  /** 连续互聊天数（今天已互发则含今天） */
+  streak: number
+  /** 今天双方是否都已互发 */
+  streakToday: boolean
+}
+
+// ==================== src/utils/constants.ts ====================
+// ============================================
+// 常量配置
+// ============================================
+
+export const APP_NAME = '恋爱小屋'
+
+/** 悄悄话快捷安慰语 */
+export const WHISPER_QUICK_WORDS = [
+  '抱抱你 🤗',
+  '辛苦啦，我的宝贝',
+  '别难过，有我在',
+  '你已经很棒了',
+  '今天也要开心呀',
+  '想你了 💕',
+  '早点休息，晚安',
+  '我一直都在'
+]
+
+/** 悄悄话表情面板 */
+export const WHISPER_EMOJIS = [
+  '😊', '😂', '🥰', '😍', '😘', '😚', '🤗', '🫶',
+  '🥺', '🥹', '😭', '😢', '😤', '😡', '🤔', '😅',
+  '😋', '🤤', '😴', '🤯', '🫣', '😏', '🤡', '🥳',
+  '👍', '👏', '🙏', '💪', '🫂', '🤝', '✌️', '🤟',
+  '❤️', '💕', '💖', '💗', '💘', '💝', '💞', '💓',
+  '🌹', '💐', '🌸', '🌈', '☀️', '🌙', '⭐', '🔥',
+  '🎉', '🎁', '🍰', '🍓', '☕', '💤', '🐶', '🐱'
+]
+
+/** 新用户默认头像池 */
+export const DEFAULT_AVATARS = [
+  'https://picsum.photos/id/64/200/200',
+  'https://picsum.photos/id/91/200/200',
+  'https://picsum.photos/id/177/200/200',
+  'https://picsum.photos/id/338/200/200',
+  'https://picsum.photos/id/1027/200/200'</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 5 页 / 共 60 页</div>
+<pre>]
+
+/** 悄悄话最大长度 */
+export const WHISPER_MAX_LENGTH = 500
+
+// ==================== src/utils/date.ts ====================
+// ============================================
+// 日期工具函数
+// ============================================
+
+/** 格式化为 YYYY-MM-DD（本地时区） */
+export function formatDate(date: Date): string {
+  const y = date.getFullYear()
+  const m = String(date.getMonth() + 1).padStart(2, '0')
+  const d = String(date.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}
+
+/** 今天的日期字符串 */
+export function getToday(): string {
+  return formatDate(new Date())
+}
+
+/** 获取日期对应的星期文案 */
+export function getWeekday(dateStr: string): string {
+  const days = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
+  const d = new Date(dateStr.replace(/-/g, '/'))
+  if (isNaN(d.getTime())) return ''
+  return days[d.getDay()]
+}
+
+/** 在一起的天数（绑定当天算第 1 天） */
+export function getDaysTogether(bindTime: number): number {
+  if (!bindTime) return 0
+  const start = new Date(bindTime)
+  start.setHours(0, 0, 0, 0)
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  return Math.max(1, Math.floor((today.getTime() - start.getTime()) / 86400000) + 1)
+}
+
+/** 时间戳 → HH:mm */
+export function formatTime(ts: number): string {
+  const d = new Date(ts)
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+}
+
+/** 时间戳 → M月D日 */
+export function formatMonthDay(ts: number): string {
+  const d = new Date(ts)</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 6 页 / 共 60 页</div>
+<pre>  return `${d.getMonth() + 1}月${d.getDate()}日`
+}
+
+// ==================== src/services/api.ts ====================
+import { callFunction } from './cloud'
+import type {
+  UserInfo,
+  PlanDoc,
+  PlanItem,
+  Checkin,
+  CheckinType,
+  Whisper,
+  WhisperFeed,
+  Sticker
+} from '@/types'
+
+/**
+ * 业务 API 统一封装
+ * 微信小程序端走云函数，其他端（H5 预览等）自动走 mock 数据
+ */
+export const api = {
+  /** 登录，返回当前用户信息（含伴侣） */
+  login: () =&gt; callFunction&lt;UserInfo&gt;('login'),
+
+  /** 修改昵称 / 设置在一起的日期 */
+  updateProfile: (nickname: string, anniversary?: string) =&gt;
+    callFunction&lt;UserInfo&gt;('updateProfile', { nickname, anniversary }),
+
+  /** 更新自己的头像（传入压缩后的图片 dataURL） */
+  updateAvatar: (avatar: string) =&gt; callFunction&lt;UserInfo&gt;('updateAvatar', { avatar }),
+
+  /** 设置我给伴侣的备注（仅影响自己视角的显示） */
+  updatePartnerRemark: (remark: string) =&gt;
+    callFunction&lt;UserInfo&gt;('updatePartnerRemark', { remark }),
+
+  /** 通过邀请码绑定伴侣 */
+  bindPartner: (code: string) =&gt; callFunction&lt;UserInfo&gt;('bindPartner', { code }),
+
+  /** 获取某天的双人计划 */
+  getPlans: (date: string) =&gt;
+    callFunction&lt;{ mine: PlanDoc | null; partner: PlanDoc | null }&gt;('getPlans', { date }),
+
+  /** 保存我的计划表（覆盖式），保存即发送给对方 */
+  savePlan: (date: string, items: PlanItem[]) =&gt;
+    callFunction&lt;PlanDoc&gt;('savePlan', { date, items }),
+
+  /** 勾选/取消计划项完成状态 */
+  togglePlanItem: (planId: string, itemId: string, done: boolean) =&gt;
+    callFunction&lt;{ success: boolean }&gt;('togglePlanItem', { planId, itemId, done }),
+</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 7 页 / 共 60 页</div>
+<pre>  /** 发送早安/晚安 */
+  sendCheckin: (type: CheckinType, date: string) =&gt;
+    callFunction&lt;Checkin&gt;('sendCheckin', { type, date }),
+
+  /** 获取最近 N 天的打卡记录 */
+  getCheckins: (days: number) =&gt; callFunction&lt;{ records: Checkin[] }&gt;('getCheckins', { days }),
+
+  /** 获取两人悄悄话列表 */
+  getWhispers: () =&gt; callFunction&lt;WhisperFeed&gt;('getWhispers'),
+
+  /** 把对方发来的未读悄悄话标记为已读 */
+  markWhispersRead: () =&gt; callFunction&lt;void&gt;('markWhispersRead'),
+
+  /** 撤回自己 5 分钟内发出的悄悄话 */
+  recallWhisper: (id: string) =&gt; callFunction&lt;void&gt;('recallWhisper', { id }),
+
+  /** 发送悄悄话（content 文本 / image 图片表情二选一或同时） */
+  sendWhisper: (content: string, image?: string) =&gt;
+    callFunction&lt;Whisper&gt;('sendWhisper', { content, image }),
+
+  /** 我的表情包收藏 */
+  getStickers: () =&gt; callFunction&lt;Sticker[]&gt;('getStickers'),
+
+  /** 收藏表情包（传入压缩后的图片 dataURL） */
+  addSticker: (image: string) =&gt; callFunction&lt;Sticker&gt;('addSticker', { image }),
+
+  /** 删除表情包收藏 */
+  deleteSticker: (id: string) =&gt; callFunction&lt;void&gt;('deleteSticker', { id }),
+
+  /** 悄悄话未读数（对方发给我且未读的消息条数） */
+  getWhisperUnread: () =&gt; callFunction&lt;number&gt;('getWhisperUnread')
+}
+
+// ==================== src/services/cloudbase.ts ====================
+// ============================================
+// CloudBase 关系型数据库（PG）直连实现（H5 / 微信小程序共用）
+// 微信端：微信号 openid 无感登录；H5 端：打开即自动注册
+// 由 cloud.weapp.ts / cloud.h5.ts 平台薄壳引用，页面无感知
+// ============================================
+import Taro from '@tarojs/taro'
+import cloudbasePkg from '@cloudbase/js-sdk'
+import type {
+  UserInfo,
+  PlanDoc,
+  PlanItem,
+  Checkin,
+  CheckinType,
+  Whisper,
+  WhisperFeed,
+  Sticker</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 8 页 / 共 60 页</div>
+<pre>} from '@/types'
+
+const isWx = process.env.TARO_ENV === 'weapp'
+
+const ENV_ID = 'love-app-d9g42gaujf453fe95'
+// publishable key 为公开安全的客户端密钥，可放置于前端代码
+const ACCESS_KEY =
+  '[已隐去-公开密钥]'
+
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+
+type Row = Record&lt;string, any&gt;
+
+// ---------- SDK 懒加载 ----------
+let sdkPromise: Promise&lt;{ auth: any; rdb: any }&gt; | null = null
+
+function loadSdk() {
+  if (!sdkPromise) {
+    sdkPromise = Promise.resolve().then(() =&gt; {
+      const app = cloudbasePkg.init({ env: ENV_ID, accessKey: ACCESS_KEY })
+      return { auth: app.auth(), rdb: app.rdb() }
+    })
+  }
+  return sdkPromise
+}
+
+// ---------- 本地存储 ----------
+const UID_KEY = 'love_h5_uid'
+
+function readJson&lt;T&gt;(key: string): T | null {
+  try {
+    const raw = Taro.getStorageSync(key)
+    return raw ? (JSON.parse(raw as string) as T) : null
+  } catch {
+    return null
+  }
+}
+
+function writeJson(key: string, val: any) {
+  try {
+    Taro.setStorageSync(key, JSON.stringify(val))
+  } catch {
+    /* 忽略 */
+  }
+}
+
+// ---------- 工具 ----------
+function randomStr(len: number, chars = 'abcdefghijklmnopqrstuvwxyz0123456789'): string {
+  let s = ''
+  for (let i = 0; i &lt; len; i++) s += chars[Math.floor(Math.random() * chars.length)]</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 9 页 / 共 60 页</div>
+<pre>  return s
+}
+
+function fmtDate(d: Date): string {
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${d.getFullYear()}-${m}-${day}`
+}
+
+function ts(v: any): number {
+  const t = new Date(v).getTime()
+  return Number.isNaN(t) ? 0 : t
+}
+
+function avatarOf(uid: string): string {
+  return `https://picsum.photos/seed/${uid}/200/200`
+}
+
+function decodeJwtSub(token: string): string | null {
+  try {
+    const b64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+    const json = decodeURIComponent(
+      Array.prototype.map
+        .call(atob(b64), (c: string) =&gt; '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+        .join('')
+    )
+    const payload = JSON.parse(json)
+    const sub = payload &amp;&amp; (payload.sub || payload.user_id || payload.userId)
+    return sub &amp;&amp; sub !== 'anon' ? String(sub) : null
+  } catch {
+    return null
+  }
+}
+
+/** 尝试从会话令牌解析当前用户 uid */
+async function getUidFromSession(): Promise&lt;string | null&gt; {
+  try {
+    const { auth } = await loadSdk()
+    const res = await auth.getSession()
+    const session = res &amp;&amp; res.data &amp;&amp; res.data.session
+    if (!session) return null
+    if (typeof session === 'string') return decodeJwtSub(session)
+    if (session.user) {
+      const u = session.user.id || session.user.userId || session.user.sub
+      if (u) return String(u)
+    }
+    const token =
+      session.access_token || session.token || session.id_token
+    if (typeof token === 'string') return decodeJwtSub(token)
+    if (typeof session.getToken === 'function') {</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 10 页 / 共 60 页</div>
+<pre>      const t = await session.getToken()
+      if (typeof t === 'string') return decodeJwtSub(t)
+    }
+    return null
+  } catch {
+    return null
+  }
+}
+
+// ---------- 认证：无感登录链 ----------
+async function ensureAuth(): Promise&lt;void&gt; {
+  const { auth } = await loadSdk()
+  // 微信小程序：微信号（openid）无感登录
+  if (isWx) {
+    try {
+      const res = await auth.getSession()
+      if (res &amp;&amp; res.data &amp;&amp; res.data.session) return
+    } catch {
+      /* 忽略，走登录 */
+    }
+    // useWxCloud:false 走 wx.request 直连认证网关（仅需配置 request 合法域名，不依赖微信云开发联动）
+    const res = await auth.signInWithOpenId({ useWxCloud: false })
+    if (res &amp;&amp; res.error) throw new Error('微信登录失败，请稍后重试')
+    return
+  }
+  // 1) 已有会话直接使用（匿名会话由 SDK 持久化保存，刷新后保持同一身份）
+  try {
+    const res = await auth.getSession()
+    if (res &amp;&amp; res.data &amp;&amp; res.data.session) return
+  } catch {
+    /* 忽略，走登录 */
+  }
+  // 2) 无会话：匿名登录（CloudBase 不支持用户名直接注册）
+  await auth.signInAnonymously()
+}
+
+// ---------- 用户资料 ----------
+let meProfile: Row | null = null
+
+async function genUniqueCode(): Promise&lt;string&gt; {
+  const { rdb } = await loadSdk()
+  for (let i = 0; i &lt; 5; i++) {
+    const code = randomStr(6, CODE_CHARS)
+    const { data } = await rdb.from('profiles').select('uid').eq('couple_code', code).limit(1)
+    if (!data || !data[0]) return code
+  }
+  return randomStr(8, CODE_CHARS)
+}
+
+/** 确保存在登录态，并返回自己在 profiles 中的行 */</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 11 页 / 共 60 页</div>
+<pre>async function fetchMe(): Promise&lt;Row&gt; {
+  if (meProfile) return meProfile
+  const { rdb } = await loadSdk()
+  await ensureAuth()
+  // 依次尝试：本地缓存 uid → 会话令牌解析 uid
+  let uid = readJson&lt;string&gt;(UID_KEY) || (await getUidFromSession())
+  if (uid) {
+    const { data } = await rdb.from('profiles').select('*').eq('uid', uid).limit(1)
+    if (data &amp;&amp; data[0]) {
+      meProfile = data[0]
+      writeJson(UID_KEY, uid)
+      return meProfile
+    }
+  }
+  // 首次进入：创建自己的资料行（未显式传 uid 时由数据库默认值 auth.uid() 填充）
+  const insertData: Row = {
+    username: `anon_${randomStr(10)}`,
+    nickname: '亲爱的',
+    couple_code: await genUniqueCode()
+  }
+  if (uid) insertData.uid = uid
+  let created: Row | null = null
+  try {
+    const ins = await rdb.from('profiles').insert(insertData).select()
+    if (ins.data &amp;&amp; ins.data[0]) created = ins.data[0]
+  } catch {
+    /* 走下方兜底 */
+  }
+  if (!created &amp;&amp; !uid) {
+    uid = await getUidFromSession()
+    if (uid) {
+      const sel = await rdb.from('profiles').select('*').eq('uid', uid).limit(1)
+      if (sel.data &amp;&amp; sel.data[0]) created = sel.data[0]
+    }
+  }
+  if (!created) throw new Error('初始化用户失败，请刷新重试')
+  meProfile = created
+  writeJson(UID_KEY, meProfile.uid)
+  return meProfile
+}
+
+async function fetchPartner(): Promise&lt;Row | null&gt; {
+  const me = await fetchMe()
+  if (!me.partner_uid) return null
+  const { rdb } = await loadSdk()
+  const { data } = await rdb.from('profiles').select('*').eq('uid', me.partner_uid).limit(1)
+  return (data &amp;&amp; data[0]) || null
+}
+
+function toUserInfo(me: Row, partner: Row | null): UserInfo {</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 12 页 / 共 60 页</div>
+<pre>  return {
+    openid: me.uid,
+    nickname: me.nickname || '亲爱的',
+    avatar: me.avatar || avatarOf(me.uid),
+    inviteCode: me.couple_code || '',
+    partner: partner
+      ? {
+          openid: partner.uid,
+          // 我给对方的备注优先于对方昵称
+          nickname: me.partner_remark || partner.nickname || '亲爱的',
+          avatar: partner.avatar || avatarOf(partner.uid)
+        }
+      : null,
+    bindTime: me.bound_at ? ts(me.bound_at) : 0,
+    anniversary: me.anniversary ? ts(me.anniversary) : 0
+  }
+}
+
+function toPlanDoc(row: Row, profile: Row | null, remark?: string): PlanDoc {
+  return {
+    _id: String(row.id),
+    openid: row.owner_uid,
+    nickname: remark || (profile &amp;&amp; profile.nickname) || '亲爱的',
+    avatar: (profile &amp;&amp; profile.avatar) || avatarOf(row.owner_uid),
+    date: row.plan_date,
+    items: Array.isArray(row.items) ? row.items : [],
+    updateTime: ts(row.created_at)
+  }
+}
+
+function toCheckin(row: Row, profile: Row | null, remark?: string): Checkin {
+  return {
+    _id: String(row.id),
+    openid: row.uid,
+    nickname: remark || (profile &amp;&amp; profile.nickname) || '亲爱的',
+    avatar: (profile &amp;&amp; profile.avatar) || avatarOf(row.uid),
+    type: row.checkin_type as CheckinType,
+    date: row.checkin_date,
+    createTime: ts(row.created_at)
+  }
+}
+
+function toWhisper(row: Row, profile: Row | null, remark?: string, read?: boolean): Whisper {
+  const w: Whisper = {
+    _id: String(row.id),
+    openid: row.sender_uid,
+    nickname: remark || (profile &amp;&amp; profile.nickname) || '亲爱的',
+    avatar: (profile &amp;&amp; profile.avatar) || avatarOf(row.sender_uid),
+    content: row.content,
+    createTime: ts(row.created_at)</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 13 页 / 共 60 页</div>
+<pre>  }
+  if (read !== undefined) w.read = read
+  return w
+}
+
+// ---------- 业务实现 ----------
+let loginPromise: Promise&lt;UserInfo&gt; | null = null
+
+async function doLogin(): Promise&lt;UserInfo&gt; {
+  if (!loginPromise) {
+    // 每次 login 都重新拉取资料：对方可能刚完成绑定/修改了资料，不能用旧缓存
+    meProfile = null
+    loginPromise = (async () =&gt; {
+      const me = await fetchMe()
+      let partner: Row | null = null
+      try {
+        partner = await fetchPartner()
+      } catch {
+        partner = null
+      }
+      return toUserInfo(me, partner)
+    })()
+    const p = loginPromise
+    p.catch(() =&gt; {})
+    p.finally(() =&gt; {
+      if (loginPromise === p) loginPromise = null
+    })
+  }
+  return loginPromise
+}
+
+async function doUpdateProfile(nickname: string, anniversary?: string): Promise&lt;UserInfo&gt; {
+  const name = (nickname || '').trim()
+  const date = (anniversary || '').trim()
+  if (!name &amp;&amp; !date) throw new Error('请提供要更新的内容')
+  if (name &amp;&amp; name.length &gt; 12) throw new Error('昵称需为 1-12 个字符')
+  if (date &amp;&amp; !/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('日期格式不正确')
+  const me = await fetchMe()
+  const { rdb } = await loadSdk()
+  const payload: Row = {}
+  if (name) payload.nickname = name
+  if (date) payload.anniversary = date
+  const { error } = await rdb.from('profiles').update(payload).eq('uid', me.uid)
+  if (error) throw new Error(error.message || '保存失败')
+  meProfile = { ...me, ...payload }
+  let partner: Row | null = null
+  try {
+    partner = await fetchPartner()
+  } catch {
+    partner = null</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 14 页 / 共 60 页</div>
+<pre>  }
+  return toUserInfo(meProfile, partner)
+}
+
+/** 更新自己的头像（dataURL，base64 存 profiles.avatar 列） */
+async function doUpdateAvatar(avatarDataUrl: string): Promise&lt;UserInfo&gt; {
+  const a = (avatarDataUrl || '').trim()
+  if (a.indexOf('data:image/') !== 0 || a.indexOf('base64,') &lt; 0) {
+    throw new Error('头像数据格式不正确')
+  }
+  if (a.length &gt; 260 * 1024) throw new Error('头像图片过大，请换一张小一点的')
+  const me = await fetchMe()
+  const { rdb } = await loadSdk()
+  const { error } = await rdb.from('profiles').update({ avatar: a }).eq('uid', me.uid)
+  if (error) throw new Error(error.message || '头像保存失败')
+  meProfile = { ...me, avatar: a }
+  let partner: Row | null = null
+  try {
+    partner = await fetchPartner()
+  } catch {
+    partner = null
+  }
+  return toUserInfo(meProfile, partner)
+}
+
+async function doBindPartner(code: string): Promise&lt;UserInfo&gt; {
+  const c = (code || '').trim().toUpperCase()
+  if (!c) throw new Error('请输入邀请码')
+  const me = await fetchMe()
+  if (me.couple_code === c) throw new Error('不能绑定自己哦')
+  const { rdb } = await loadSdk()
+  const { error } = await rdb.rpc('bind_partner', { p_couple_code: c })
+  if (error) {
+    const msg = String(error.message || '')
+    if (msg.indexOf('CODE_NOT_FOUND') &gt;= 0) throw new Error('邀请码不存在，请确认后再试')
+    if (msg.indexOf('ALREADY_BOUND') &gt;= 0) throw new Error('你们已经绑定过啦')
+    if (msg.indexOf('NOT_AUTHENTICATED') &gt;= 0) throw new Error('登录状态失效，请刷新重试')
+    throw new Error(msg || '绑定失败')
+  }
+  // 绑定成功后刷新自己与伴侣的资料
+  meProfile = null
+  const me2 = await fetchMe()
+  const partner = await fetchPartner()
+  return toUserInfo(me2, partner)
+}
+
+async function doGetPlans(
+  date: string
+): Promise&lt;{ mine: PlanDoc | null; partner: PlanDoc | null }&gt; {
+  if (!date) throw new Error('缺少日期参数')</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 15 页 / 共 60 页</div>
+<pre>  const me = await fetchMe()
+  const { rdb } = await loadSdk()
+  const mineRes = await rdb
+    .from('plans')
+    .select('*')
+    .eq('owner_uid', me.uid)
+    .eq('plan_date', date)
+    .limit(1)
+  let partnerDoc: PlanDoc | null = null
+  if (me.partner_uid) {
+    const pRes = await rdb
+      .from('plans')
+      .select('*')
+      .eq('owner_uid', me.partner_uid)
+      .eq('plan_date', date)
+      .limit(1)
+    if (pRes.data &amp;&amp; pRes.data[0]) {
+      const partnerProfile = await fetchPartner()
+      partnerDoc = toPlanDoc(pRes.data[0], partnerProfile, me.partner_remark)
+    }
+  }
+  return {
+    mine: mineRes.data &amp;&amp; mineRes.data[0] ? toPlanDoc(mineRes.data[0], me) : null,
+    partner: partnerDoc
+  }
+}
+
+async function doSavePlan(date: string, items: PlanItem[]): Promise&lt;PlanDoc&gt; {
+  if (!date || !Array.isArray(items)) throw new Error('参数不完整')
+  if (items.length === 0) throw new Error('计划不能为空')
+  if (items.length &gt; 20) throw new Error('计划项最多 20 条')
+  for (const it of items) {
+    if (!it || typeof it.title !== 'string' || !it.title.trim()) {
+      throw new Error('存在未填写内容的计划项')
+    }
+  }
+  const me = await fetchMe()
+  if (!me.partner_uid) throw new Error('请先绑定另一半再发送计划')
+  const { rdb } = await loadSdk()
+  const existRes = await rdb
+    .from('plans')
+    .select('id')
+    .eq('owner_uid', me.uid)
+    .eq('plan_date', date)
+    .limit(1)
+  if (existRes.data &amp;&amp; existRes.data[0]) {
+    const upd = await rdb.from('plans').update({ items }).eq('id', existRes.data[0].id).select()
+    if (upd.error) throw new Error(upd.error.message || '保存失败')
+    return toPlanDoc(upd.data[0], me)
+  }</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 16 页 / 共 60 页</div>
+<pre>  const ins = await rdb
+    .from('plans')
+    .insert({ owner_uid: me.uid, plan_date: date, title: '', items })
+    .select()
+  if (ins.error || !ins.data || !ins.data[0]) {
+    throw new Error((ins.error &amp;&amp; ins.error.message) || '保存失败')
+  }
+  return toPlanDoc(ins.data[0], me)
+}
+
+async function doTogglePlanItem(
+  planId: string,
+  itemId: string,
+  done: boolean
+): Promise&lt;{ success: boolean }&gt; {
+  if (!planId || !itemId || typeof done !== 'boolean') throw new Error('参数不完整')
+  const me = await fetchMe()
+  const { rdb } = await loadSdk()
+  const res = await rdb.from('plans').select('*').eq('id', planId).limit(1)
+  const plan = res.data &amp;&amp; res.data[0]
+  if (!plan) throw new Error('计划不存在')
+  if (plan.owner_uid !== me.uid) throw new Error('只能操作自己的计划')
+  const items = (plan.items || []).map((it: PlanItem) =&gt;
+    it &amp;&amp; it.id === itemId ? { ...it, done } : it
+  )
+  const upd = await rdb.from('plans').update({ items }).eq('id', planId)
+  if (upd.error) throw new Error(upd.error.message || '操作失败')
+  return { success: true }
+}
+
+async function doSendCheckin(type: CheckinType, date: string): Promise&lt;Checkin&gt; {
+  if ((type !== 'morning' &amp;&amp; type !== 'night') || !date) throw new Error('参数不完整')
+  const me = await fetchMe()
+  if (!me.partner_uid) throw new Error('请先绑定另一半')
+  const { rdb } = await loadSdk()
+  // 同一天同一类型只允许一次
+  const existRes = await rdb
+    .from('checkins')
+    .select('*')
+    .eq('uid', me.uid)
+    .eq('checkin_type', type)
+    .eq('checkin_date', date)
+    .limit(1)
+  if (existRes.data &amp;&amp; existRes.data[0]) return toCheckin(existRes.data[0], me)
+  const ins = await rdb
+    .from('checkins')
+    .insert({ uid: me.uid, checkin_type: type, checkin_date: date, message: '' })
+    .select()
+  if (ins.error || !ins.data || !ins.data[0]) {
+    throw new Error((ins.error &amp;&amp; ins.error.message) || '打卡失败')</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 17 页 / 共 60 页</div>
+<pre>  }
+  return toCheckin(ins.data[0], me)
+}
+
+async function doGetCheckins(days: number): Promise&lt;{ records: Checkin[] }&gt; {
+  const me = await fetchMe()
+  const { rdb } = await loadSdk()
+  const start = new Date()
+  start.setDate(start.getDate() - ((days || 7) - 1))
+  const startDate = fmtDate(start)
+  const profiles: Record&lt;string, Row&gt; = { [me.uid]: me }
+  const uids = [me.uid]
+  if (me.partner_uid) {
+    uids.push(me.partner_uid)
+    try {
+      const p = await fetchPartner()
+      if (p) profiles[p.uid] = p
+    } catch {
+      /* 忽略 */
+    }
+  }
+  const rows: Row[] = []
+  for (const uid of uids) {
+    const res = await rdb
+      .from('checkins')
+      .select('*')
+      .eq('uid', uid)
+      .order('created_at', { ascending: false })
+      .limit(200)
+    for (const row of res.data || []) {
+      if (row.checkin_date &gt;= startDate) rows.push(row)
+    }
+  }
+  rows.sort((a, b) =&gt; ts(a.created_at) - ts(b.created_at))
+  return {
+    records: rows.map(r =&gt;
+      toCheckin(r, profiles[r.uid], r.uid === me.partner_uid ? me.partner_remark : undefined)
+    )
+  }
+}
+
+/** 火花：连续 N 天「双方都有互发悄悄话」；today 表示今天是否已续上火苗 */
+function computeStreak(rows: Row[], aUid: string, bUid: string): { streak: number; today: boolean } {
+  const aDays = new Set&lt;string&gt;()
+  const bDays = new Set&lt;string&gt;()
+  for (const r of rows) {
+    const d = fmtDate(new Date(r.created_at))
+    if (r.sender_uid === aUid) aDays.add(d)
+    else if (r.sender_uid === bUid) bDays.add(d)
+  }</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 18 页 / 共 60 页</div>
+<pre>  const todayStr = fmtDate(new Date())
+  const today = aDays.has(todayStr) &amp;&amp; bDays.has(todayStr)
+  const cursor = new Date()
+  if (!today) cursor.setDate(cursor.getDate() - 1)
+  let streak = 0
+  while (streak &lt; 366) {
+    const d = fmtDate(cursor)
+    if (aDays.has(d) &amp;&amp; bDays.has(d)) {
+      streak++
+      cursor.setDate(cursor.getDate() - 1)
+    } else break
+  }
+  return { streak, today }
+}
+
+async function doGetWhispers(): Promise&lt;WhisperFeed&gt; {
+  const me = await fetchMe()
+  const { rdb } = await loadSdk()
+  if (!me.partner_uid) return { list: [], unreadCount: 0, streak: 0, streakToday: false }
+  const profiles: Record&lt;string, Row&gt; = { [me.uid]: me }
+  try {
+    const p = await fetchPartner()
+    if (p) profiles[p.uid] = p
+  } catch {
+    /* 忽略 */
+  }
+  const a = await rdb
+    .from('whispers')
+    .select('*')
+    .eq('sender_uid', me.uid)
+    .eq('receiver_uid', me.partner_uid)
+    .order('created_at', { ascending: true })
+    .limit(200)
+  const b = await rdb
+    .from('whispers')
+    .select('*')
+    .eq('sender_uid', me.partner_uid)
+    .eq('receiver_uid', me.uid)
+    .order('created_at', { ascending: true })
+    .limit(200)
+  const rows = [...((a.data || []) as Row[]), ...((b.data || []) as Row[])].sort(
+    (x, y) =&gt; ts(x.created_at) - ts(y.created_at)
+  )
+  const unreadCount = rows.filter(r =&gt; r.sender_uid === me.partner_uid &amp;&amp; !r.read_at).length
+  const { streak, today } = computeStreak(rows, me.uid, me.partner_uid)
+  return {
+    list: rows.map(r =&gt; {
+      const w = toWhisper(
+        r,
+        profiles[r.sender_uid],</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 19 页 / 共 60 页</div>
+<pre>        r.sender_uid === me.partner_uid ? me.partner_remark : undefined,
+        r.sender_uid === me.uid ? !!r.read_at : undefined
+      )
+      if (r.recalled_at) w.recalled = true
+      if (r.image) w.image = r.image
+      return w
+    }),
+    unreadCount,
+    streak,
+    streakToday: today
+  }
+}
+
+/** 撤回自己发的悄悄话（5 分钟内） */
+async function doRecallWhisper(id: string): Promise&lt;void&gt; {
+  const me = await fetchMe()
+  const { rdb } = await loadSdk()
+  const q = await rdb
+    .from('whispers')
+    .select('*')
+    .eq('id', Number(id))
+    .limit(1)
+  const row = q.data &amp;&amp; q.data[0]
+  if (!row) throw new Error('消息不存在')
+  if (row.sender_uid !== me.uid) throw new Error('只能撤回自己发的消息')
+  if (row.recalled_at) return
+  if (Date.now() - ts(row.created_at) &gt; 5 * 60 * 1000) {
+    throw new Error('超过 5 分钟，无法撤回')
+  }
+  const upd = await rdb
+    .from('whispers')
+    .update({ recalled_at: new Date().toISOString() })
+    .eq('id', Number(id))
+  if (upd.error) throw new Error(upd.error.message || '撤回失败')
+}
+
+/** 把对方发给我的未读悄悄话标记为已读（RLS 仅允许接收方写 read_at 列） */
+async function doMarkWhispersRead(): Promise&lt;void&gt; {
+  const me = await fetchMe()
+  if (!me.partner_uid) return
+  const { rdb } = await loadSdk()
+  const q = await rdb
+    .from('whispers')
+    .select('id, read_at')
+    .eq('sender_uid', me.partner_uid)
+    .eq('receiver_uid', me.uid)
+    .order('created_at', { ascending: false })
+    .limit(50)
+  const unread = ((q.data || []) as Row[]).filter(r =&gt; !r.read_at)
+  for (const r of unread) {</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 20 页 / 共 60 页</div>
+<pre>    await rdb.from('whispers').update({ read_at: new Date().toISOString() }).eq('id', r.id)
+  }
+}
+
+async function doSendWhisper(content: string, image?: string): Promise&lt;Whisper&gt; {
+  const text = (content || '').trim()
+  const img = (image || '').trim()
+  if (!text &amp;&amp; !img) throw new Error('内容不能为空')
+  if (text.length &gt; 500) throw new Error('内容最长 500 字')
+  const me = await fetchMe()
+  if (!me.partner_uid) throw new Error('请先绑定另一半')
+  const { rdb } = await loadSdk()
+  const payload: Row = { sender_uid: me.uid, receiver_uid: me.partner_uid, content: text }
+  if (img) payload.image = img
+  const ins = await rdb
+    .from('whispers')
+    .insert(payload)
+    .select()
+  if (ins.error || !ins.data || !ins.data[0]) {
+    throw new Error((ins.error &amp;&amp; ins.error.message) || '发送失败')
+  }
+  return toWhisper(ins.data[0], me)
+}
+
+async function doGetWhisperUnread(): Promise&lt;number&gt; {
+  const me = await fetchMe()
+  if (!me.partner_uid) return 0
+  const { rdb } = await loadSdk()
+  const res = await rdb
+    .from('whispers')
+    .select('id, read_at')
+    .eq('receiver_uid', me.uid)
+    .eq('sender_uid', me.partner_uid)
+    .order('created_at', { ascending: false })
+    .limit(100)
+  const rows = (res.data || []) as Row[]
+  return rows.filter(r =&gt; !r.read_at).length
+}
+
+// ---------- 表情包收藏 ----------
+async function doGetStickers(): Promise&lt;Sticker[]&gt; {
+  const me = await fetchMe()
+  const { rdb } = await loadSdk()
+  const res = await rdb
+    .from('stickers')
+    .select('*')
+    .eq('uid', me.uid)
+    .order('created_at', { ascending: false })
+    .limit(30)
+  return ((res.data || []) as Row[]).map(r =&gt; ({ _id: String(r.id), image: r.image }))</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 21 页 / 共 60 页</div>
+<pre>}
+
+async function doAddSticker(image: string): Promise&lt;Sticker&gt; {
+  const img = (image || '').trim()
+  if (!img.startsWith('data:image/')) throw new Error('图片格式不正确')
+  if (img.length &gt; 200 * 1024) throw new Error('图片过大，请换一张小一点的')
+  const me = await fetchMe()
+  const { rdb } = await loadSdk()
+  const ins = await rdb
+    .from('stickers')
+    .insert({ uid: me.uid, image: img })
+    .select()
+  if (ins.error || !ins.data || !ins.data[0]) {
+    throw new Error((ins.error &amp;&amp; ins.error.message) || '收藏失败')
+  }
+  return { _id: String(ins.data[0].id), image: ins.data[0].image }
+}
+
+async function doDeleteSticker(id: string): Promise&lt;void&gt; {
+  const { rdb } = await loadSdk()
+  const del = await rdb.from('stickers').delete().eq('id', Number(id))
+  if (del.error) throw new Error(del.error.message || '删除失败')
+}
+
+/** 设置我给伴侣的备注（存在自己行 partner_remark，不影响对方） */
+async function doUpdatePartnerRemark(remark: string): Promise&lt;UserInfo&gt; {
+  const r2 = (remark || '').trim()
+  if (r2.length &gt; 12) throw new Error('备注最长 12 个字')
+  const me = await fetchMe()
+  if (!me.partner_uid) throw new Error('请先绑定另一半')
+  const { rdb } = await loadSdk()
+  const { error } = await rdb
+    .from('profiles')
+    .update({ partner_remark: r2 || null })
+    .eq('uid', me.uid)
+  if (error) throw new Error(error.message || '备注保存失败')
+  meProfile = { ...me, partner_remark: r2 }
+  let partner: Row | null = null
+  try {
+    partner = await fetchPartner()
+  } catch {
+    partner = null
+  }
+  return toUserInfo(meProfile, partner)
+}
+
+// ---------- 统一入口（与 cloud.ts 的 callFunction 签名一致） ----------
+export async function callFunction&lt;T = any&gt;(
+  name: string,
+  data?: Record&lt;string, any&gt;</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 22 页 / 共 60 页</div>
+<pre>): Promise&lt;T&gt; {
+  switch (name) {
+    case 'login':
+      return (await doLogin()) as T
+    case 'updateProfile':
+      return (await doUpdateProfile(
+        (data &amp;&amp; data.nickname) || '',
+        data ? data.anniversary : undefined
+      )) as T
+    case 'updateAvatar':
+      return (await doUpdateAvatar((data &amp;&amp; data.avatar) || '')) as T
+    case 'updatePartnerRemark':
+      return (await doUpdatePartnerRemark((data &amp;&amp; data.remark) || '')) as T
+    case 'bindPartner':
+      return (await doBindPartner((data &amp;&amp; data.code) || '')) as T
+    case 'getPlans':
+      return (await doGetPlans((data &amp;&amp; data.date) || '')) as T
+    case 'savePlan':
+      return (await doSavePlan(
+        (data &amp;&amp; data.date) || '',
+        (data &amp;&amp; data.items) || []
+      )) as T
+    case 'togglePlanItem':
+      return (await doTogglePlanItem(
+        (data &amp;&amp; data.planId) || '',
+        (data &amp;&amp; data.itemId) || '',
+        !!(data &amp;&amp; data.done)
+      )) as T
+    case 'sendCheckin':
+      return (await doSendCheckin(
+        ((data &amp;&amp; data.type) || 'morning') as CheckinType,
+        (data &amp;&amp; data.date) || ''
+      )) as T
+    case 'getCheckins':
+      return (await doGetCheckins((data &amp;&amp; data.days) || 7)) as T
+    case 'getWhispers':
+      return (await doGetWhispers()) as T
+    case 'markWhispersRead':
+      return (await doMarkWhispersRead()) as T
+    case 'recallWhisper':
+      return (await doRecallWhisper((data &amp;&amp; String(data.id)) || '')) as T
+    case 'getStickers':
+      return (await doGetStickers()) as T
+    case 'addSticker':
+      return (await doAddSticker((data &amp;&amp; data.image) || '')) as T
+    case 'deleteSticker':
+      return (await doDeleteSticker((data &amp;&amp; String(data.id)) || '')) as T
+    case 'sendWhisper':
+      return (await doSendWhisper((data &amp;&amp; data.content) || '', data &amp;&amp; data.image)) as T
+    case 'getWhisperUnread':</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 23 页 / 共 60 页</div>
+<pre>      return (await doGetWhisperUnread()) as T
+    default:
+      throw new Error(`未知接口：${name}`)
+  }
+}
+
+// ==================== src/store/user.tsx ====================
+import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react'
+import { api } from '@/services/api'
+import type { UserInfo } from '@/types'
+
+interface UserContextValue {
+  /** 当前登录用户（含伴侣信息），null 表示未加载完成 */
+  user: UserInfo | null
+  /** 是否正在加载 */
+  loading: boolean
+  /** 重新拉取用户信息 */
+  refreshUser: () =&gt; Promise&lt;void&gt;
+  /** 本地更新用户信息（如改昵称、绑定成功后） */
+  setUser: (user: UserInfo) =&gt; void
+}
+
+const UserContext = createContext&lt;UserContextValue&gt;({
+  user: null,
+  loading: true,
+  refreshUser: async () =&gt; {},
+  setUser: () =&gt; {}
+})
+
+export function UserProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState&lt;UserInfo | null&gt;(null)
+  const [loading, setLoading] = useState(true)
+
+  const refreshUser = useCallback(async () =&gt; {
+    try {
+      setLoading(true)
+      const info = await api.login()
+      console.log('[User] 登录成功, openid:', info.openid)
+      setUser(info)
+    } catch (err) {
+      console.error('[User] 登录失败:', err)
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() =&gt; {
+    refreshUser()
+  }, [refreshUser])
+</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 24 页 / 共 60 页</div>
+<pre>  return (
+    &lt;UserContext.Provider value={{ user, loading, refreshUser, setUser }}&gt;
+      {children}
+    &lt;/UserContext.Provider&gt;
+  )
+}
+
+export function useUser(): UserContextValue {
+  return useContext(UserContext)
+}
+
+// ==================== src/pages/home/index.tsx ====================
+import React, { useState, useEffect, useCallback, useRef } from 'react'
+import { View, Text } from '@tarojs/components'
+import Taro, { useDidShow, useDidHide } from '@tarojs/taro'
+import { useUser } from '@/store/user'
+import { api } from '@/services/api'
+import AvatarPair from '@/components/AvatarPair'
+import BindGuide from '@/components/BindGuide'
+import { getToday, getWeekday, getDaysTogether, formatTime, formatMonthDay } from '@/utils/date'
+import { APP_NAME } from '@/utils/constants'
+import type { Checkin, PlanDoc, Whisper, CheckinType } from '@/types'
+import styles from './index.module.scss'
+
+let lastSyncAt = 0
+
+/** tabBar 中「悄悄话」的索引（home/plan/whisper/mine） */
+const WHISPER_TAB_INDEX = 2
+
+const HomePage: React.FC = () =&gt; {
+  const { user, loading, setUser } = useUser()
+  const [checkins, setCheckins] = useState&lt;Checkin[]&gt;([])
+  const [plans, setPlans] = useState&lt;{ mine: PlanDoc | null; partner: PlanDoc | null }&gt;({
+    mine: null,
+    partner: null
+  })
+  const [latestWhisper, setLatestWhisper] = useState&lt;Whisper | null&gt;(null)
+  const [sending, setSending] = useState(false)
+  // 悄悄话未读角标轮询
+  const unreadRef = useRef(0)
+  const unreadTimerRef = useRef&lt;ReturnType&lt;typeof setInterval&gt; | null&gt;(null)
+
+  const today = getToday()
+
+  const loadData = useCallback(async () =&gt; {
+    try {
+      const [checkinRes, planRes, whisperRes] = await Promise.all([
+        api.getCheckins(7),
+        api.getPlans(getToday()),
+        api.getWhispers()</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 25 页 / 共 60 页</div>
+<pre>      ])
+      setCheckins(checkinRes.records)
+      setPlans(planRes)
+      const list = whisperRes.list
+      setLatestWhisper(list.length &gt; 0 ? list[list.length - 1] : null)
+    } catch (err) {
+      console.error('[Home] 加载首页数据失败:', err)
+    }
+  }, [])
+
+  useEffect(() =&gt; {
+    if (user &amp;&amp; user.partner) {
+      loadData()
+    }
+  }, [user, loadData])
+
+  useDidShow(() =&gt; {
+    // 每次回到首页刷新资料（对方绑定/改资料后这边自动同步，5 秒节流）
+    const now = Date.now()
+    if (now - lastSyncAt &gt; 5000) {
+      lastSyncAt = now
+      api.login().then(setUser).catch(() =&gt; {})
+    }
+    if (user &amp;&amp; user.partner) {
+      loadData()
+    }
+    // 悄悄话未读角标轮询（10 秒）：有新消息时页签显示红色数字并振动
+    pollUnread()
+    unreadTimerRef.current = setInterval(pollUnread, 10000)
+  })
+
+  useDidHide(() =&gt; {
+    if (unreadTimerRef.current) {
+      clearInterval(unreadTimerRef.current)
+      unreadTimerRef.current = null
+    }
+  })
+
+  /** 悄悄话未读轮询：更新「悄悄话」页签角标，新消息到达时轻振动 */
+  const pollUnread = useCallback(async () =&gt; {
+    try {
+      const n = await api.getWhisperUnread()
+      if (n &gt; 0) {
+        if (n &gt; unreadRef.current) {
+          Taro.vibrateShort({ type: 'medium' }).catch(() =&gt; {})
+        }
+        Taro.setTabBarBadge({
+          index: WHISPER_TAB_INDEX,
+          text: n &gt; 99 ? '99+' : String(n)
+        }).catch(() =&gt; {})</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 26 页 / 共 60 页</div>
+<pre>      } else {
+        Taro.removeTabBarBadge({ index: WHISPER_TAB_INDEX }).catch(() =&gt; {})
+      }
+      unreadRef.current = n
+    } catch {
+      /* 静默：轮询失败不影响主流程 */
+    }
+  }, [])
+
+  /** 判断某人今天某类型是否已打卡 */
+  const hasCheckin = (openid: string | undefined, type: CheckinType): boolean =&gt; {
+    if (!openid) return false
+    return checkins.some(c =&gt; c.openid === openid &amp;&amp; c.date === today &amp;&amp; c.type === type)
+  }
+
+  const handleCheckin = async (type: CheckinType) =&gt; {
+    if (!user || !user.partner || sending) return
+    if (hasCheckin(user.openid, type)) {
+      Taro.showToast({ title: '今天已经打过啦', icon: 'none' })
+      return
+    }
+    setSending(true)
+    try {
+      await api.sendCheckin(type, today)
+      console.log('[Home] 打卡成功:', type)
+      Taro.showToast({ title: type === 'morning' ? '早安已送达 ☀️' : '晚安已送达 🌙', icon: 'none' })
+      await loadData()
+    } catch (err) {
+      console.error('[Home] 打卡失败:', err)
+      Taro.showToast({ title: '发送失败，请重试', icon: 'none' })
+    } finally {
+      setSending(false)
+    }
+  }
+
+  const goPlan = () =&gt; {
+    Taro.switchTab({ url: '/pages/plan/index' }).catch(err =&gt; console.error('[Home] 跳转计划页失败:', err))
+  }
+
+  const goWhisper = () =&gt; {
+    Taro.switchTab({ url: '/pages/whisper/index' }).catch(err =&gt;
+      console.error('[Home] 跳转悄悄话页失败:', err)
+    )
+  }
+
+  /** 计划完成度摘要 */
+  const planSummary = (doc: PlanDoc | null) =&gt; {
+    if (!doc || doc.items.length === 0) return null
+    return { done: doc.items.filter(i =&gt; i.done).length, total: doc.items.length }
+  }</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 27 页 / 共 60 页</div>
+<pre>
+  if (loading || !user) {
+    return (
+      &lt;View className={styles.container}&gt;
+        &lt;Text className={styles.loadingText}&gt;正在进入小屋…&lt;/Text&gt;
+      &lt;/View&gt;
+    )
+  }
+
+  const myMorning = hasCheckin(user.openid, 'morning')
+  const myNight = hasCheckin(user.openid, 'night')
+  const partnerOpenid = user.partner ? user.partner.openid : undefined
+  const partnerMorning = hasCheckin(partnerOpenid, 'morning')
+  const partnerNight = hasCheckin(partnerOpenid, 'night')
+  const mySummary = planSummary(plans.mine)
+  const partnerSummary = planSummary(plans.partner)
+
+  return (
+    &lt;View className={styles.container}&gt;
+      {/* 顶部：双头像 + 在一起天数 */}
+      &lt;View className={styles.header}&gt;
+        &lt;Text className={styles.appName}&gt;{APP_NAME}&lt;/Text&gt;
+        {!user.partner ? (
+          &lt;View className={styles.headerBind}&gt;
+            &lt;Text className={styles.headerBindText}&gt;和 TA 共建你们的小屋吧&lt;/Text&gt;
+          &lt;/View&gt;
+        ) : (
+          &lt;View className={styles.headerMain}&gt;
+            &lt;AvatarPair myAvatar={user.avatar} partnerAvatar={user.partner.avatar} size={132} /&gt;
+            &lt;Text className={styles.days}&gt;我们在一起&lt;/Text&gt;
+            &lt;View className={styles.daysNumber}&gt;
+              &lt;Text className={styles.daysValue}&gt;
+                {getDaysTogether(user.anniversary || user.bindTime)}
+              &lt;/Text&gt;
+              &lt;Text className={styles.daysUnit}&gt;天&lt;/Text&gt;
+            &lt;/View&gt;
+            &lt;Text className={styles.todayText}&gt;
+              {today.slice(5).replace('-', ' 月 ')} 日 · {getWeekday(today)}
+            &lt;/Text&gt;
+          &lt;/View&gt;
+        )}
+      &lt;/View&gt;
+
+      {!user.partner ? (
+        &lt;View className={styles.body}&gt;
+          &lt;BindGuide /&gt;
+        &lt;/View&gt;
+      ) : (
+        &lt;View className={styles.body}&gt;
+          {/* 早安晚安打卡 */}</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 28 页 / 共 60 页</div>
+<pre>          &lt;View className={styles.checkinCard}&gt;
+            &lt;View
+              className={styles.checkinItem}
+              onClick={() =&gt; {
+                handleCheckin('morning')
+              }}
+            &gt;
+              &lt;Text className={styles.checkinIcon}&gt;☀️&lt;/Text&gt;
+              &lt;Text className={styles.checkinTitle}&gt;早安&lt;/Text&gt;
+              &lt;Text className={styles.checkinStatus}&gt;{myMorning ? '我已送达 ✓' : '点击说早安'}&lt;/Text&gt;
+              &lt;Text className={styles.checkinPartner}&gt;
+                {user.partner.nickname}：{partnerMorning ? '已收到 ✓' : '还没发'}
+              &lt;/Text&gt;
+            &lt;/View&gt;
+            &lt;View
+              className={styles.checkinItem}
+              onClick={() =&gt; {
+                handleCheckin('night')
+              }}
+            &gt;
+              &lt;Text className={styles.checkinIcon}&gt;🌙&lt;/Text&gt;
+              &lt;Text className={styles.checkinTitle}&gt;晚安&lt;/Text&gt;
+              &lt;Text className={styles.checkinStatus}&gt;{myNight ? '我已送达 ✓' : '点击说晚安'}&lt;/Text&gt;
+              &lt;Text className={styles.checkinPartner}&gt;
+                {user.partner.nickname}：{partnerNight ? '已收到 ✓' : '还没发'}
+              &lt;/Text&gt;
+            &lt;/View&gt;
+          &lt;/View&gt;
+
+          {/* 今日计划摘要 */}
+          &lt;View
+            className={styles.sectionCard}
+            onClick={goPlan}
+          &gt;
+            &lt;View className={styles.sectionHeader}&gt;
+              &lt;Text className={styles.sectionTitle}&gt;今日计划&lt;/Text&gt;
+              &lt;Text className={styles.sectionMore}&gt;查看 ›&lt;/Text&gt;
+            &lt;/View&gt;
+            &lt;View className={styles.planGrid}&gt;
+              &lt;View className={styles.planCell}&gt;
+                &lt;Text className={styles.planLabel}&gt;我的计划&lt;/Text&gt;
+                &lt;Text className={styles.planValue}&gt;
+                  {mySummary ? `${mySummary.done}/${mySummary.total} 已完成` : '还没有计划'}
+                &lt;/Text&gt;
+              &lt;/View&gt;
+              &lt;View className={styles.planCell}&gt;
+                &lt;Text className={styles.planLabel}&gt;{user.partner.nickname}的计划&lt;/Text&gt;
+                &lt;Text className={styles.planValue}&gt;
+                  {partnerSummary ? `${partnerSummary.done}/${partnerSummary.total} 已完成` : '还没有计划'}
+                &lt;/Text&gt;</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 29 页 / 共 60 页</div>
+<pre>              &lt;/View&gt;
+            &lt;/View&gt;
+          &lt;/View&gt;
+
+          {/* 最新悄悄话 */}
+          &lt;View
+            className={styles.sectionCard}
+            onClick={goWhisper}
+          &gt;
+            &lt;View className={styles.sectionHeader}&gt;
+              &lt;Text className={styles.sectionTitle}&gt;最新悄悄话&lt;/Text&gt;
+              &lt;Text className={styles.sectionMore}&gt;去聊聊 ›&lt;/Text&gt;
+            &lt;/View&gt;
+            {latestWhisper ? (
+              &lt;View className={styles.whisperPreview}&gt;
+                &lt;Text className={styles.whisperFrom}&gt;
+                  {latestWhisper.openid === user.openid ? '我' : user.partner.nickname} ·{' '}
+                  {formatMonthDay(latestWhisper.createTime)} {formatTime(latestWhisper.createTime)}
+                &lt;/Text&gt;
+                &lt;Text className={styles.whisperContent}&gt;{latestWhisper.content}&lt;/Text&gt;
+              &lt;/View&gt;
+            ) : (
+              &lt;Text className={styles.whisperEmpty}&gt;还没有悄悄话，去说第一句吧 💕&lt;/Text&gt;
+            )}
+          &lt;/View&gt;
+        &lt;/View&gt;
+      )}
+    &lt;/View&gt;
+  )
+}
+
+export default HomePage
+
+// ==================== src/pages/whisper/index.tsx ====================
+import React, { useState, useEffect, useCallback, useRef } from 'react'
+import { View, Text, Image, Input, ScrollView, Canvas } from '@tarojs/components'
+import Taro, { useDidShow, useDidHide } from '@tarojs/taro'
+import { useUser } from '@/store/user'
+import { api } from '@/services/api'
+import BindGuide from '@/components/BindGuide'
+import AvatarCropper from '@/components/AvatarCropper'
+import { formatTime, formatMonthDay } from '@/utils/date'
+import { WHISPER_QUICK_WORDS, WHISPER_MAX_LENGTH, WHISPER_EMOJIS } from '@/utils/constants'
+import type { Whisper, Sticker } from '@/types'
+import { pickStickerImage } from '@/services/sticker'
+import { cropWeapp, type CropRect } from '@/services/avatar'
+import styles from './index.module.scss'
+
+interface InputEvent {
+  detail: { value: string }</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 30 页 / 共 60 页</div>
+<pre>}
+
+const WhisperPage: React.FC = () =&gt; {
+  const { user, loading } = useUser()
+  const [list, setList] = useState&lt;Whisper[]&gt;([])
+  const [streak, setStreak] = useState(0)
+  const [streakToday, setStreakToday] = useState(false)
+  const [input, setInput] = useState('')
+  const [showEmoji, setShowEmoji] = useState(false)
+  const [emojiTab, setEmojiTab] = useState&lt;'emoji' | 'sticker'&gt;('emoji')
+  const [stickers, setStickers] = useState&lt;Sticker[]&gt;([])
+  const [stickerCropSrc, setStickerCropSrc] = useState('')
+  const [sending, setSending] = useState(false)
+  const [scrollId, setScrollId] = useState('')
+  const lastIdRef = useRef('')
+  const timerRef = useRef&lt;ReturnType&lt;typeof setInterval&gt; | null&gt;(null)
+
+  const loadData = useCallback(async () =&gt; {
+    try {
+      const res = await api.getWhispers()
+      setList(res.list)
+      setStreak(res.streak)
+      setStreakToday(res.streakToday)
+      // 进入页面即把对方发来的未读标为已读（对方看到「已读」回执）
+      if (res.unreadCount &gt; 0) {
+        api.markWhispersRead().catch(err =&gt; console.error('[Whisper] 标记已读失败:', err))
+      }
+      if (res.list.length &gt; 0) {
+        const lastId = `msg_${res.list[res.list.length - 1]._id}`
+        // 只在有新消息时才滚动到底，避免轮询刷新打断翻看历史
+        if (lastId !== lastIdRef.current) {
+          lastIdRef.current = lastId
+          setScrollId(lastId)
+        }
+      }
+    } catch (err) {
+      console.error('[Whisper] 加载悄悄话失败:', err)
+    }
+  }, [user])
+
+  useEffect(() =&gt; {
+    if (user &amp;&amp; user.partner) {
+      loadData()
+    }
+  }, [user, loadData])
+
+  useDidShow(() =&gt; {
+    if (user &amp;&amp; user.partner) {
+      loadData()
+      // 进入页面即清除「悄悄话」页签的未读角标</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 31 页 / 共 60 页</div>
+<pre>            {showEmoji &amp;&amp; (
+              &lt;View className={styles.emojiWrap}&gt;
+                &lt;View className={styles.emojiTabs}&gt;
+                  &lt;View
+                    className={emojiTab === 'emoji' ? styles.emojiTabActive : styles.emojiTab}
+                    onClick={() =&gt; setEmojiTab('emoji')}
+                  &gt;
+                    &lt;Text className={styles.emojiTabIcon}&gt;😊&lt;/Text&gt;
+                  &lt;/View&gt;
+                  &lt;View
+                    className={emojiTab === 'sticker' ? styles.emojiTabActive : styles.emojiTab}
+                    onClick={() =&gt; {
+                      setEmojiTab('sticker')
+                      loadStickers()
+                    }}
+                  &gt;
+                    &lt;Text className={styles.emojiTabIcon}&gt;🖼️&lt;/Text&gt;
+                  &lt;/View&gt;
+                &lt;/View&gt;
+                {emojiTab === 'emoji' ? (
+                  &lt;ScrollView className={styles.emojiPanel} scrollY enhanced showScrollbar={false}&gt;
+                    &lt;View className={styles.emojiGrid}&gt;
+                      {WHISPER_EMOJIS.map(emoji =&gt; (
+                        &lt;View
+                          key={emoji}
+                          className={styles.emojiItem}
+                          onClick={() =&gt; {
+                            setInput(prev =&gt; (prev + emoji).slice(0, WHISPER_MAX_LENGTH))
+                          }}
+                        &gt;
+                          &lt;Text className={styles.emojiChar}&gt;{emoji}&lt;/Text&gt;
+                        &lt;/View&gt;
+                      ))}
+                    &lt;/View&gt;
+                  &lt;/ScrollView&gt;
+                ) : (
+                  &lt;ScrollView className={styles.emojiPanel} scrollY enhanced showScrollbar={false}&gt;
+                    &lt;View className={styles.stickerGrid}&gt;
+                      &lt;View className={styles.stickerAdd} onClick={handleAddSticker}&gt;
+                        &lt;Text className={styles.stickerAddIcon}&gt;＋&lt;/Text&gt;
+                      &lt;/View&gt;
+                      {stickers.map(s =&gt; (
+                        &lt;Image
+                          key={s._id}
+                          className={styles.stickerItem}
+                          src={s.image}
+                          mode='aspectFit'
+                          onClick={() =&gt; handleSendSticker(s)}
+                          onLongPress={() =&gt; handleStickerLongPress(s)}
+                        /&gt;</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 32 页 / 共 60 页</div>
+<pre>                      ))}
+                    &lt;/View&gt;
+                    {stickers.length === 0 &amp;&amp; (
+                      &lt;Text className={styles.stickerEmpty}&gt;
+                        点「＋」从相册收藏表情包，长按可删除
+                      &lt;/Text&gt;
+                    )}
+                  &lt;/ScrollView&gt;
+                )}
+              &lt;/View&gt;
+            )}
+            &lt;View className={styles.inputRow}&gt;
+              &lt;View
+                className={showEmoji ? styles.emojiBtnActive : styles.emojiBtn}
+                onClick={() =&gt; setShowEmoji(v =&gt; !v)}
+              &gt;
+                &lt;Text className={styles.emojiBtnIcon}&gt;{showEmoji ? '⌨️' : '😊'}&lt;/Text&gt;
+              &lt;/View&gt;
+              &lt;Input
+                className={styles.input}
+                value={input}
+                placeholder='写点安慰 TA 的话…'
+                placeholderClass={styles.placeholder}
+                maxlength={WHISPER_MAX_LENGTH}
+                confirmType='send'
+                onFocus={() =&gt; setShowEmoji(false)}
+                onInput={(e: InputEvent) =&gt; setInput(e.detail.value)}
+                onConfirm={() =&gt; {
+                  handleSend()
+                }}
+              /&gt;
+              &lt;View
+                className={styles.sendButton}
+                onClick={() =&gt; {
+                  handleSend()
+                }}
+              &gt;
+                &lt;Text className={styles.sendText}&gt;{sending ? '…' : '发送'}&lt;/Text&gt;
+              &lt;/View&gt;
+            &lt;/View&gt;
+          &lt;/View&gt;
+        &lt;/&gt;
+      )}
+      {/* 表情包裁剪层 */}
+      &lt;AvatarCropper
+        src={stickerCropSrc}
+        title='拖动或双指缩放，框住你要的表情部分'
+        onCancel={() =&gt; setStickerCropSrc('')}
+        onConfirm={handleStickerCropConfirm}
+      /&gt;</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 33 页 / 共 60 页</div>
+<pre>      {/* 裁剪用隐藏画布（页面级节点，供 cropWeapp 查询） */}
+      &lt;Canvas
+        type='2d'
+        id='avatarCropCanvas'
+        style={{ position: 'fixed', left: '-9999px', top: '0', width: '320px', height: '320px' }}
+      /&gt;
+    &lt;/View&gt;
+  )
+}
+
+export default WhisperPage
+
+// ==================== src/pages/mine/index.tsx ====================
+import React, { useState, useEffect, useCallback } from 'react'
+import { View, Text, Image, Input, Picker, Canvas } from '@tarojs/components'
+import Taro, { useDidShow } from '@tarojs/taro'
+import { useUser } from '@/store/user'
+import { api } from '@/services/api'
+import { pickAvatarImage, cropWeapp } from '@/services/avatar'
+import type { CropRect } from '@/services/avatar'
+import AvatarCropper from '@/components/AvatarCropper'
+import { formatDate, getToday, getDaysTogether, formatMonthDay } from '@/utils/date'
+import styles from './index.module.scss'
+
+interface InputEvent {
+  detail: { value: string }
+}
+
+let lastSyncAt = 0
+
+const MinePage: React.FC = () =&gt; {
+  const { user, loading, setUser } = useUser()
+  const [showEdit, setShowEdit] = useState(false)
+  const [nicknameInput, setNicknameInput] = useState('')
+  const [showRemark, setShowRemark] = useState(false)
+  const [remarkInput, setRemarkInput] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [stats, setStats] = useState({ checkinCount: 0, whisperCount: 0 })
+
+  useDidShow(() =&gt; {
+    // 回到本页时刷新资料（对方绑定/改资料后这边自动同步，5 秒节流）
+    const now = Date.now()
+    if (now - lastSyncAt &gt; 5000) {
+      lastSyncAt = now
+      api.login().then(setUser).catch(() =&gt; {})
+    }
+  })
+
+  const loadStats = useCallback(async () =&gt; {
+    try {</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 34 页 / 共 60 页</div>
+<pre>      const [checkinRes, whisperRes] = await Promise.all([api.getCheckins(365), api.getWhispers()])
+      setStats({
+        checkinCount: checkinRes.records.length,
+        whisperCount: whisperRes.list.length
+      })
+    } catch (err) {
+      console.error('[Mine] 加载统计失败:', err)
+    }
+  }, [])
+
+  useEffect(() =&gt; {
+    if (user &amp;&amp; user.partner) {
+      loadStats()
+    }
+  }, [user, loadStats])
+
+  const openEdit = () =&gt; {
+    setNicknameInput(user ? user.nickname : '')
+    setShowEdit(true)
+  }
+
+  const handleSaveNickname = async () =&gt; {
+    const nickname = nicknameInput.trim()
+    if (!nickname) {
+      Taro.showToast({ title: '昵称不能为空', icon: 'none' })
+      return
+    }
+    if (saving) return
+    setSaving(true)
+    try {
+      const updated = await api.updateProfile(nickname)
+      setUser(updated)
+      console.log('[Mine] 昵称已更新:', updated.nickname)
+      Taro.showToast({ title: '修改成功', icon: 'success' })
+      setShowEdit(false)
+    } catch (err) {
+      console.error('[Mine] 修改昵称失败:', err)
+      Taro.showToast({ title: '修改失败，请重试', icon: 'none' })
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const goBind = () =&gt; {
+    Taro.navigateTo({ url: '/pages/bind/index' }).catch(err =&gt; {
+      console.error('[Mine] 跳转绑定页失败:', err)
+    })
+  }
+
+  const openRemark = () =&gt; {</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 35 页 / 共 60 页</div>
+<pre>    // 当前显示名（备注或对方昵称）作为初始值
+    setRemarkInput(user &amp;&amp; user.partner ? user.partner.nickname : '')
+    setShowRemark(true)
+  }
+
+  /** 保存给 TA 的备注；留空则清除备注恢复对方昵称 */
+  const handleSaveRemark = async () =&gt; {
+    if (saving) return
+    const remark = remarkInput.trim()
+    setSaving(true)
+    try {
+      const updated = await api.updatePartnerRemark(remark)
+      setUser(updated)
+      console.log('[Mine] 备注已更新:', remark || '(已清除)')
+      Taro.showToast({ title: remark ? '备注已保存' : '备注已清除', icon: 'success' })
+      setShowRemark(false)
+    } catch (err: any) {
+      console.error('[Mine] 保存备注失败:', err)
+      Taro.showToast({ title: (err &amp;&amp; err.message) || '保存失败，请重试', icon: 'none' })
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  /** 从相册选择头像：小程序进入裁剪层，H5 直接压缩返回 */
+  const [cropSrc, setCropSrc] = useState('')
+  const handleChangeAvatar = async () =&gt; {
+    if (saving) return
+    try {
+      const img = await pickAvatarImage()
+      if (img.indexOf('data:') === 0) {
+        await uploadAvatar(img)
+      } else {
+        setCropSrc(img)
+      }
+    } catch (err: any) {
+      console.error('[Mine] 选择头像失败:', err)
+      const msg = (err &amp;&amp; err.message) || ''
+      if (msg.indexOf('取消') &gt;= 0 || msg.indexOf('cancel') &gt;= 0) return
+      Taro.showToast({ title: msg || '选择失败，请重试', icon: 'none' })
+    }
+  }
+
+  const uploadAvatar = async (dataUrl: string) =&gt; {
+    setSaving(true)
+    Taro.showLoading({ title: '上传中…', mask: true })
+    try {
+      const updated = await api.updateAvatar(dataUrl)
+      setUser(updated)
+      console.log('[Mine] 头像已更新')</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 36 页 / 共 60 页</div>
+<pre>      Taro.hideLoading()
+      Taro.showToast({ title: '头像已更新', icon: 'success' })
+    } catch (err: any) {
+      console.error('[Mine] 更换头像失败:', err)
+      Taro.hideLoading()
+      Taro.showToast({ title: (err &amp;&amp; err.message) || '更换失败，请重试', icon: 'none' })
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  /** 裁剪确认：用页面级隐藏 canvas 截取选区并上传 */
+  const handleCropConfirm = async (rect: CropRect) =&gt; {
+    const src = cropSrc
+    if (!src) return
+    try {
+      Taro.showLoading({ title: '生成头像…', mask: true })
+      const dataUrl = await cropWeapp(src, rect)
+      Taro.hideLoading()
+      setCropSrc('')
+      await uploadAvatar(dataUrl)
+    } catch (err: any) {
+      console.error('[Mine] 裁剪失败:', err)
+      Taro.hideLoading()
+      Taro.showToast({ title: (err &amp;&amp; err.message) || '裁剪失败，请重试', icon: 'none' })
+    }
+  }
+
+  /** 设置在一起的日期（自己填纪念日） */
+  const handleSetAnniversary = async (e: { detail: { value: string } }) =&gt; {
+    const date = (e.detail.value || '').trim()
+    if (!date || saving) return
+    setSaving(true)
+    try {
+      const updated = await api.updateProfile('', date)
+      setUser(updated)
+      console.log('[Mine] 纪念日已设置:', date)
+      Taro.showToast({ title: '纪念日已设置', icon: 'success' })
+    } catch (err) {
+      console.error('[Mine] 设置纪念日失败:', err)
+      Taro.showToast({ title: '保存失败，请重试', icon: 'none' })
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const handleCopyCode = () =&gt; {
+    if (!user) return
+    Taro.setClipboardData({ data: user.inviteCode }).catch(err =&gt; {
+      console.error('[Mine] 复制邀请码失败:', err)</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 37 页 / 共 60 页</div>
+<pre>    })
+  }
+
+  if (loading || !user) {
+    return (
+      &lt;View className={styles.container}&gt;
+        &lt;Text className={styles.loadingText}&gt;加载中…&lt;/Text&gt;
+      &lt;/View&gt;
+    )
+  }
+
+  return (
+    &lt;View className={styles.container}&gt;
+      {/* 个人卡片 */}
+      &lt;View className={styles.userCard}&gt;
+        &lt;Image
+          className={styles.avatar}
+          src={user.avatar}
+          mode='aspectFill'
+          onClick={handleChangeAvatar}
+          onError={() =&gt; console.error('[Mine] 头像加载失败:', user.avatar)}
+        /&gt;
+        &lt;View className={styles.userInfo}&gt;
+          &lt;Text className={styles.nickname}&gt;{user.nickname}&lt;/Text&gt;
+          &lt;View
+            className={styles.codeRow}
+            onClick={handleCopyCode}
+          &gt;
+            &lt;Text className={styles.codeText}&gt;我的邀请码：{user.inviteCode}&lt;/Text&gt;
+            &lt;Text className={styles.copyText}&gt;复制&lt;/Text&gt;
+          &lt;/View&gt;
+        &lt;/View&gt;
+        &lt;View
+          className={styles.editButton}
+          onClick={openEdit}
+        &gt;
+          &lt;Text className={styles.editText}&gt;改昵称&lt;/Text&gt;
+        &lt;/View&gt;
+      &lt;/View&gt;
+
+      {/* 伴侣卡片 */}
+      {user.partner ? (
+        &lt;View className={styles.partnerCard}&gt;
+          &lt;View className={styles.partnerHeader}&gt;
+            &lt;Text className={styles.cardTitle}&gt;我的另一半&lt;/Text&gt;
+            &lt;Text className={styles.partnerDays}&gt;
+              在一起 {getDaysTogether(user.anniversary || user.bindTime)} 天
+            &lt;/Text&gt;
+          &lt;/View&gt;
+          &lt;View className={styles.partnerBody}&gt;</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 38 页 / 共 60 页</div>
+<pre>            &lt;Image
+              className={styles.partnerAvatar}
+              src={user.partner.avatar}
+              mode='aspectFill'
+            /&gt;
+            &lt;View className={styles.partnerInfo}&gt;
+              &lt;Text className={styles.partnerName}&gt;{user.partner.nickname}&lt;/Text&gt;
+              &lt;Text className={styles.partnerSince}&gt;
+                {user.anniversary
+                  ? `${formatMonthDay(user.anniversary)}在一起`
+                  : user.bindTime
+                    ? `${formatMonthDay(user.bindTime)}绑定`
+                    : '刚刚绑定'}
+              &lt;/Text&gt;
+            &lt;/View&gt;
+          &lt;/View&gt;
+        &lt;/View&gt;
+      ) : (
+        &lt;View
+          className={styles.partnerCard}
+          onClick={goBind}
+        &gt;
+          &lt;View className={styles.partnerHeader}&gt;
+            &lt;Text className={styles.cardTitle}&gt;我的另一半&lt;/Text&gt;
+            &lt;Text className={styles.goBind}&gt;去绑定 ›&lt;/Text&gt;
+          &lt;/View&gt;
+          &lt;Text className={styles.bindDesc}&gt;还没有绑定伴侣，快去生成邀请码邀请 TA 吧&lt;/Text&gt;
+        &lt;/View&gt;
+      )}
+
+      {/* 统计卡片 */}
+      &lt;View className={styles.statsCard}&gt;
+        &lt;View className={styles.statItem}&gt;
+          &lt;Text className={styles.statValue}&gt;{stats.checkinCount}&lt;/Text&gt;
+          &lt;Text className={styles.statLabel}&gt;早安晚安&lt;/Text&gt;
+        &lt;/View&gt;
+        &lt;View className={styles.statDivider} /&gt;
+        &lt;View className={styles.statItem}&gt;
+          &lt;Text className={styles.statValue}&gt;{stats.whisperCount}&lt;/Text&gt;
+          &lt;Text className={styles.statLabel}&gt;悄悄话&lt;/Text&gt;
+        &lt;/View&gt;
+      &lt;/View&gt;
+
+      {/* 功能列表 */}
+      &lt;View className={styles.menuCard}&gt;
+        &lt;View
+          className={styles.menuItem}
+          onClick={goBind}
+        &gt;
+          &lt;Text className={styles.menuIcon}&gt;💞&lt;/Text&gt;</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 39 页 / 共 60 页</div>
+<pre>          &lt;Text className={styles.menuLabel}&gt;伴侣绑定&lt;/Text&gt;
+          &lt;Text className={styles.menuArrow}&gt;
+            {user.partner ? `已绑定 ${user.partner.nickname}` : '未绑定'}
+          &lt;/Text&gt;
+        &lt;/View&gt;
+        {user.partner ? (
+          &lt;View
+            className={styles.menuItem}
+            onClick={openRemark}
+          &gt;
+            &lt;Text className={styles.menuIcon}&gt;💌&lt;/Text&gt;
+            &lt;Text className={styles.menuLabel}&gt;给 TA 的备注&lt;/Text&gt;
+            &lt;Text className={styles.menuArrow}&gt;{user.partner.nickname} ›&lt;/Text&gt;
+          &lt;/View&gt;
+        ) : null}
+        &lt;View
+          className={styles.menuItem}
+          onClick={openEdit}
+        &gt;
+          &lt;Text className={styles.menuIcon}&gt;✏️&lt;/Text&gt;
+          &lt;Text className={styles.menuLabel}&gt;修改昵称&lt;/Text&gt;
+          &lt;Text className={styles.menuArrow}&gt;{user.nickname} ›&lt;/Text&gt;
+        &lt;/View&gt;
+        &lt;Picker
+          className={styles.menuItem}
+          mode='date'
+          value={
+            user.anniversary
+              ? formatDate(new Date(user.anniversary))
+              : user.bindTime
+                ? formatDate(new Date(user.bindTime))
+                : getToday()
+          }
+          end={getToday()}
+          onChange={handleSetAnniversary}
+        &gt;
+          &lt;Text className={styles.menuIcon}&gt;📅&lt;/Text&gt;
+          &lt;Text className={styles.menuLabel}&gt;在一起的日期&lt;/Text&gt;
+          &lt;Text className={styles.menuArrow}&gt;
+            {user.anniversary ? `${formatMonthDay(user.anniversary)} ›` : '点我设置 ›'}
+          &lt;/Text&gt;
+        &lt;/Picker&gt;
+      &lt;/View&gt;
+
+      {/* 编辑昵称弹窗 */}
+      {showEdit ? (
+        &lt;View className={styles.mask}&gt;
+          &lt;View className={styles.modal}&gt;
+            &lt;Text className={styles.modalTitle}&gt;修改昵称&lt;/Text&gt;
+            &lt;Input</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 40 页 / 共 60 页</div>
+<pre>              className={styles.modalInput}
+              value={nicknameInput}
+              placeholder='给自己起个可爱的昵称'
+              placeholderClass={styles.placeholder}
+              maxlength={12}
+              onInput={(e: InputEvent) =&gt; setNicknameInput(e.detail.value)}
+            /&gt;
+            &lt;View className={styles.modalActions}&gt;
+              &lt;View
+                className={styles.modalCancel}
+                onClick={() =&gt; setShowEdit(false)}
+              &gt;
+                &lt;Text className={styles.modalCancelText}&gt;取消&lt;/Text&gt;
+              &lt;/View&gt;
+              &lt;View
+                className={styles.modalConfirm}
+                onClick={() =&gt; {
+                  handleSaveNickname()
+                }}
+              &gt;
+                &lt;Text className={styles.modalConfirmText}&gt;{saving ? '保存中…' : '保存'}&lt;/Text&gt;
+              &lt;/View&gt;
+            &lt;/View&gt;
+          &lt;/View&gt;
+        &lt;/View&gt;
+      ) : null}
+      {/* 备注弹窗 */}
+      {showRemark ? (
+        &lt;View className={styles.mask}&gt;
+          &lt;View className={styles.modal}&gt;
+            &lt;Text className={styles.modalTitle}&gt;给 TA 的备注&lt;/Text&gt;
+            &lt;Input
+              className={styles.modalInput}
+              value={remarkInput}
+              placeholder='只改你看到的名字，最长 12 字'
+              placeholderClass={styles.placeholder}
+              maxlength={12}
+              onInput={(e: InputEvent) =&gt; setRemarkInput(e.detail.value)}
+            /&gt;
+            &lt;View className={styles.modalActions}&gt;
+              &lt;View
+                className={styles.modalCancel}
+                onClick={() =&gt; setShowRemark(false)}
+              &gt;
+                &lt;Text className={styles.modalCancelText}&gt;取消&lt;/Text&gt;
+              &lt;/View&gt;
+              &lt;View
+                className={styles.modalConfirm}
+                onClick={() =&gt; {
+                  handleSaveRemark()</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 41 页 / 共 60 页</div>
+<pre>                }}
+              &gt;
+                &lt;Text className={styles.modalConfirmText}&gt;{saving ? '保存中…' : '保存'}&lt;/Text&gt;
+              &lt;/View&gt;
+            &lt;/View&gt;
+          &lt;/View&gt;
+        &lt;/View&gt;
+      ) : null}
+      {/* 头像裁剪层 */}
+      &lt;AvatarCropper
+        src={cropSrc}
+        onCancel={() =&gt; setCropSrc('')}
+        onConfirm={handleCropConfirm}
+      /&gt;
+      {/* 裁剪用隐藏画布（页面级节点，供 cropWeapp 查询） */}
+      &lt;Canvas
+        type='2d'
+        id='avatarCropCanvas'
+        style={{ position: 'fixed', left: '-9999px', top: '0', width: '200px', height: '200px' }}
+      /&gt;
+    &lt;/View&gt;
+  )
+}
+
+export default MinePage
+
+// ==================== src/pages/plan/index.tsx ====================
+import React, { useState, useCallback, useEffect } from 'react'
+import { View, Text } from '@tarojs/components'
+import Taro, { useDidShow } from '@tarojs/taro'
+import { useUser } from '@/store/user'
+import { api } from '@/services/api'
+import PlanTable from '@/components/PlanTable'
+import BindGuide from '@/components/BindGuide'
+import { getToday, getWeekday, formatMonthDay } from '@/utils/date'
+import type { PlanDoc, PlanItem } from '@/types'
+import styles from './index.module.scss'
+
+type PlanTab = 'mine' | 'partner'
+
+const PlanPage: React.FC = () =&gt; {
+  const { user, loading } = useUser()
+  const [tab, setTab] = useState&lt;PlanTab&gt;('mine')
+  const [plans, setPlans] = useState&lt;{ mine: PlanDoc | null; partner: PlanDoc | null }&gt;({
+    mine: null,
+    partner: null
+  })
+
+  const today = getToday()
+</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 42 页 / 共 60 页</div>
+<pre>  const loadData = useCallback(async () =&gt; {
+    try {
+      const res = await api.getPlans(getToday())
+      setPlans(res)
+    } catch (err) {
+      console.error('[Plan] 加载计划失败:', err)
+    }
+  }, [])
+
+  useEffect(() =&gt; {
+    if (user &amp;&amp; user.partner) {
+      loadData()
+    }
+  }, [user, loadData])
+
+  useDidShow(() =&gt; {
+    if (user &amp;&amp; user.partner) {
+      loadData()
+    }
+  })
+
+  const currentPlan = tab === 'mine' ? plans.mine : plans.partner
+
+  /** 勾选完成状态（乐观更新，失败回滚） */
+  const handleToggle = (item: PlanItem) =&gt; {
+    if (!plans.mine) return
+    const nextDone = !item.done
+    setPlans(prev =&gt; {
+      if (!prev.mine) return prev
+      return {
+        ...prev,
+        mine: {
+          ...prev.mine,
+          items: prev.mine.items.map(it =&gt; (it.id === item.id ? { ...it, done: nextDone } : it))
+        }
+      }
+    })
+    api
+      .togglePlanItem(plans.mine._id, item.id, nextDone)
+      .then(() =&gt; console.log('[Plan] 更新完成状态成功:', item.id, nextDone))
+      .catch(err =&gt; {
+        console.error('[Plan] 更新完成状态失败:', err)
+        Taro.showToast({ title: '更新失败，请重试', icon: 'none' })
+        loadData()
+      })
+  }
+
+  const goEdit = () =&gt; {
+    Taro.navigateTo({ url: '/pages/plan-edit/index' }).catch(err =&gt; {
+      console.error('[Plan] 跳转编辑页失败:', err)</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 43 页 / 共 60 页</div>
+<pre>    })
+  }
+
+  if (loading || !user) {
+    return (
+      &lt;View className={styles.container}&gt;
+        &lt;Text className={styles.loadingText}&gt;加载中…&lt;/Text&gt;
+      &lt;/View&gt;
+    )
+  }
+
+  return (
+    &lt;View className={styles.container}&gt;
+      {/* 日期标题 */}
+      &lt;View className={styles.dateBar}&gt;
+        &lt;Text className={styles.dateText}&gt;
+          {formatMonthDay(new Date(`${today} 00:00:00`).getTime())} {getWeekday(today)}
+        &lt;/Text&gt;
+        &lt;Text className={styles.dateTip}&gt;计划保存后会同步给 TA&lt;/Text&gt;
+      &lt;/View&gt;
+
+      {!user.partner ? (
+        &lt;BindGuide desc='绑定另一半后，就能互相分享今天的计划啦' /&gt;
+      ) : (
+        &lt;&gt;
+          {/* 切换栏 */}
+          &lt;View className={styles.tabBar}&gt;
+            &lt;View
+              className={tab === 'mine' ? styles.tabItemActive : styles.tabItem}
+              onClick={() =&gt; setTab('mine')}
+            &gt;
+              &lt;Text className={tab === 'mine' ? styles.tabTextActive : styles.tabText}&gt;我的计划&lt;/Text&gt;
+            &lt;/View&gt;
+            &lt;View
+              className={tab === 'partner' ? styles.tabItemActive : styles.tabItem}
+              onClick={() =&gt; setTab('partner')}
+            &gt;
+              &lt;Text className={tab === 'partner' ? styles.tabTextActive : styles.tabText}&gt;
+                {user.partner.nickname}的计划
+              &lt;/Text&gt;
+            &lt;/View&gt;
+          &lt;/View&gt;
+
+          {/* 计划表格 */}
+          &lt;PlanTable
+            plan={currentPlan}
+            editable={tab === 'mine'}
+            onToggle={handleToggle}
+            emptyText={tab === 'mine' ? '你今天还没有计划' : `${user.partner.nickname} 今天还没有计划`}
+            emptyActionText={tab === 'mine' ? '去创建计划' : undefined}</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 44 页 / 共 60 页</div>
+<pre>            onEmptyAction={tab === 'mine' ? goEdit : undefined}
+          /&gt;
+
+          {/* 底部操作按钮（仅我的计划） */}
+          {tab === 'mine' ? (
+            &lt;View className={styles.bottomBar}&gt;
+              &lt;View
+                className={styles.editButton}
+                onClick={goEdit}
+              &gt;
+                &lt;Text className={styles.editButtonText}&gt;
+                  {plans.mine &amp;&amp; plans.mine.items.length &gt; 0 ? '编辑今日计划' : '创建今日计划'}
+                &lt;/Text&gt;
+              &lt;/View&gt;
+            &lt;/View&gt;
+          ) : (
+            &lt;Text className={styles.partnerTip}&gt;TA 的计划为只读，完成情况由 TA 自己勾选&lt;/Text&gt;
+          )}
+        &lt;/&gt;
+      )}
+    &lt;/View&gt;
+  )
+}
+
+export default PlanPage
+
+// ==================== src/pages/plan-edit/index.tsx ====================
+import React, { useState, useEffect } from 'react'
+import { View, Text, Input, Picker } from '@tarojs/components'
+import Taro from '@tarojs/taro'
+import { api } from '@/services/api'
+import { getToday } from '@/utils/date'
+import type { PlanItem } from '@/types'
+import styles from './index.module.scss'
+
+/** 最多计划项数 */
+const MAX_ITEMS = 20
+
+interface InputEvent {
+  detail: { value: string }
+}
+
+interface TimeChangeEvent {
+  detail: { value: string }
+}
+
+const PlanEditPage: React.FC = () =&gt; {
+  const [items, setItems] = useState&lt;PlanItem[]&gt;([])
+  const [initLoading, setInitLoading] = useState(true)
+  const [saving, setSaving] = useState(false)</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 45 页 / 共 60 页</div>
+<pre>
+  useEffect(() =&gt; {
+    api
+      .getPlans(getToday())
+      .then(res =&gt; {
+        setItems(res.mine ? res.mine.items.map(it =&gt; ({ ...it })) : [])
+        console.log('[PlanEdit] 已加载我的计划:', res.mine ? res.mine.items.length : 0, '项')
+      })
+      .catch(err =&gt; {
+        console.error('[PlanEdit] 加载我的计划失败:', err)
+        Taro.showToast({ title: '加载失败，请返回重试', icon: 'none' })
+      })
+      .finally(() =&gt; setInitLoading(false))
+  }, [])
+
+  /** 新增一项计划 */
+  const handleAdd = () =&gt; {
+    if (items.length &gt;= MAX_ITEMS) {
+      Taro.showToast({ title: `最多 ${MAX_ITEMS} 项哦`, icon: 'none' })
+      return
+    }
+    setItems(prev =&gt; [
+      ...prev,
+      { id: `item_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, time: '09:00', title: '', note: '', done: false }
+    ])
+  }
+
+  /** 删除一项 */
+  const handleRemove = (id: string) =&gt; {
+    setItems(prev =&gt; prev.filter(it =&gt; it.id !== id))
+  }
+
+  /** 修改字段 */
+  const handleChange = (id: string, field: 'time' | 'title' | 'note', value: string) =&gt; {
+    setItems(prev =&gt; prev.map(it =&gt; (it.id === id ? { ...it, [field]: value } : it)))
+  }
+
+  /** 保存并发送给 TA */
+  const handleSave = async () =&gt; {
+    if (saving) return
+    const validItems = items
+      .filter(it =&gt; it.title.trim())
+      .map(it =&gt; ({ ...it, title: it.title.trim(), note: it.note.trim() }))
+    if (validItems.length === 0) {
+      Taro.showToast({ title: '请至少填写一项计划内容', icon: 'none' })
+      return
+    }
+    setSaving(true)
+    try {
+      await api.savePlan(getToday(), validItems)</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 46 页 / 共 60 页</div>
+<pre>      console.log('[PlanEdit] 计划保存成功，共', validItems.length, '项')
+      Taro.showToast({ title: '已发送给 TA 💕', icon: 'success' })
+      setTimeout(() =&gt; {
+        Taro.navigateBack().catch(err =&gt; console.error('[PlanEdit] 返回失败:', err))
+      }, 900)
+    } catch (err) {
+      console.error('[PlanEdit] 保存计划失败:', err)
+      Taro.showToast({ title: '保存失败，请重试', icon: 'none' })
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    &lt;View className={styles.container}&gt;
+      &lt;View className={styles.tipBar}&gt;
+        &lt;Text className={styles.tipText}&gt;
+          💌 填写好今天的安排，保存后会以表格形式发送给 TA
+        &lt;/Text&gt;
+      &lt;/View&gt;
+
+      {initLoading ? (
+        &lt;Text className={styles.loadingText}&gt;加载中…&lt;/Text&gt;
+      ) : (
+        items.map((item, index) =&gt; (
+          &lt;View key={item.id} className={styles.itemCard}&gt;
+            &lt;View className={styles.itemHeader}&gt;
+              &lt;Text className={styles.itemIndex}&gt;第 {index + 1} 项&lt;/Text&gt;
+              &lt;View
+                className={styles.removeButton}
+                onClick={() =&gt; handleRemove(item.id)}
+              &gt;
+                &lt;Text className={styles.removeText}&gt;删除&lt;/Text&gt;
+              &lt;/View&gt;
+            &lt;/View&gt;
+
+            {/* 时间选择 */}
+            &lt;Picker
+              mode='time'
+              value={item.time}
+              onChange={(e: TimeChangeEvent) =&gt; handleChange(item.id, 'time', String(e.detail.value))}
+            &gt;
+              &lt;View className={styles.timeRow}&gt;
+                &lt;Text className={styles.timeLabel}&gt;时间&lt;/Text&gt;
+                &lt;View className={styles.timeValue}&gt;
+                  &lt;Text className={styles.timeText}&gt;{item.time}&lt;/Text&gt;
+                  &lt;Text className={styles.timeArrow}&gt;›&lt;/Text&gt;
+                &lt;/View&gt;
+              &lt;/View&gt;
+            &lt;/Picker&gt;</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 47 页 / 共 60 页</div>
+<pre>
+            {/* 事项 */}
+            &lt;View className={styles.inputRow}&gt;
+              &lt;Text className={styles.inputLabel}&gt;事项&lt;/Text&gt;
+              &lt;Input
+                className={styles.input}
+                value={item.title}
+                placeholder='要做什么？如：一起吃晚饭'
+                placeholderClass={styles.placeholder}
+                maxlength={30}
+                onInput={(e: InputEvent) =&gt; handleChange(item.id, 'title', e.detail.value)}
+              /&gt;
+            &lt;/View&gt;
+
+            {/* 备注 */}
+            &lt;View className={styles.inputRow}&gt;
+              &lt;Text className={styles.inputLabel}&gt;备注&lt;/Text&gt;
+              &lt;Input
+                className={styles.input}
+                value={item.note}
+                placeholder='选填，如：你最爱的番茄牛腩'
+                placeholderClass={styles.placeholder}
+                maxlength={30}
+                onInput={(e: InputEvent) =&gt; handleChange(item.id, 'note', e.detail.value)}
+              /&gt;
+            &lt;/View&gt;
+          &lt;/View&gt;
+        ))
+      )}
+
+      {items.length === 0 &amp;&amp; !initLoading ? (
+        &lt;Text className={styles.emptyText}&gt;还没有计划项，点击下方按钮添加吧&lt;/Text&gt;
+      ) : null}
+
+      &lt;View
+        className={styles.addButton}
+        onClick={handleAdd}
+      &gt;
+        &lt;Text className={styles.addText}&gt;＋ 添加一项&lt;/Text&gt;
+      &lt;/View&gt;
+
+      {/* 底部保存栏 */}
+      &lt;View className={styles.bottomBar}&gt;
+        &lt;View
+          className={styles.saveButton}
+          onClick={() =&gt; {
+            handleSave()
+          }}
+        &gt;
+          &lt;Text className={styles.saveButtonText}&gt;{saving ? '发送中…' : '保存并发送给 TA'}&lt;/Text&gt;</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 48 页 / 共 60 页</div>
+<pre>        &lt;/View&gt;
+      &lt;/View&gt;
+    &lt;/View&gt;
+  )
+}
+
+export default PlanEditPage
+
+// ==================== src/pages/bind/index.tsx ====================
+import React, { useState } from 'react'
+import { View, Text, Input } from '@tarojs/components'
+import Taro from '@tarojs/taro'
+import { useUser } from '@/store/user'
+import { api } from '@/services/api'
+import styles from './index.module.scss'
+
+interface InputEvent {
+  detail: { value: string }
+}
+
+const BindPage: React.FC = () =&gt; {
+  const { user, setUser } = useUser()
+  const [code, setCode] = useState('')
+  const [binding, setBinding] = useState(false)
+
+  const handleCopy = () =&gt; {
+    if (!user) return
+    Taro.setClipboardData({ data: user.inviteCode })
+      .then(() =&gt; {
+        Taro.showToast({ title: '邀请码已复制', icon: 'success' })
+      })
+      .catch(err =&gt; {
+        console.error('[Bind] 复制邀请码失败:', err)
+      })
+  }
+
+  const handleBind = async () =&gt; {
+    const targetCode = code.trim().toUpperCase()
+    if (!targetCode) {
+      Taro.showToast({ title: '请输入 TA 的邀请码', icon: 'none' })
+      return
+    }
+    if (user &amp;&amp; targetCode === user.inviteCode) {
+      Taro.showToast({ title: '不能绑定自己哦', icon: 'none' })
+      return
+    }
+    if (binding) return
+    setBinding(true)
+    try {
+      const updated = await api.bindPartner(targetCode)</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 49 页 / 共 60 页</div>
+<pre>      setUser(updated)
+      console.log('[Bind] 绑定成功，伴侣:', updated.partner ? updated.partner.nickname : '无')
+      Taro.showToast({ title: '绑定成功 💕', icon: 'success' })
+      setTimeout(() =&gt; {
+        Taro.navigateBack().catch(err =&gt; console.error('[Bind] 返回失败:', err))
+      }, 1000)
+    } catch (err) {
+      console.error('[Bind] 绑定失败:', err)
+      Taro.showToast({ title: err instanceof Error ? err.message : '绑定失败，请检查邀请码', icon: 'none' })
+    } finally {
+      setBinding(false)
+    }
+  }
+
+  return (
+    &lt;View className={styles.container}&gt;
+      {/* 我的邀请码 */}
+      &lt;View className={styles.codeCard}&gt;
+        &lt;Text className={styles.codeTitle}&gt;我的邀请码&lt;/Text&gt;
+        &lt;Text className={styles.codeDesc}&gt;把邀请码发给 TA，让 TA 来绑定你&lt;/Text&gt;
+        &lt;View className={styles.codeBox}&gt;
+          &lt;Text className={styles.codeValue}&gt;{user ? user.inviteCode : '···'}&lt;/Text&gt;
+        &lt;/View&gt;
+        &lt;View
+          className={styles.copyButton}
+          onClick={handleCopy}
+        &gt;
+          &lt;Text className={styles.copyButtonText}&gt;复制邀请码&lt;/Text&gt;
+        &lt;/View&gt;
+      &lt;/View&gt;
+
+      &lt;View className={styles.dividerRow}&gt;
+        &lt;View className={styles.dividerLine} /&gt;
+        &lt;Text className={styles.dividerText}&gt;或&lt;/Text&gt;
+        &lt;View className={styles.dividerLine} /&gt;
+      &lt;/View&gt;
+
+      {/* 输入对方邀请码 */}
+      &lt;View className={styles.bindCard}&gt;
+        &lt;Text className={styles.bindTitle}&gt;绑定 TA&lt;/Text&gt;
+        &lt;Text className={styles.bindDesc}&gt;输入 TA 的邀请码，和 TA 建立专属小屋&lt;/Text&gt;
+        &lt;Input
+          className={styles.codeInput}
+          value={code}
+          placeholder='输入 TA 的邀请码'
+          placeholderClass={styles.placeholder}
+          maxlength={10}
+          onInput={(e: InputEvent) =&gt; setCode(e.detail.value)}
+        /&gt;
+        &lt;View</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 50 页 / 共 60 页</div>
+<pre>          className={styles.bindButton}
+          onClick={() =&gt; {
+            handleBind()
+          }}
+        &gt;
+          &lt;Text className={styles.bindButtonText}&gt;{binding ? '绑定中…' : '绑定 TA'}&lt;/Text&gt;
+        &lt;/View&gt;
+        &lt;Text className={styles.bindTip}&gt;绑定后你们将共享计划、打卡和悄悄话&lt;/Text&gt;
+      &lt;/View&gt;
+    &lt;/View&gt;
+  )
+}
+
+export default BindPage
+
+// ==================== src/services/avatar.ts ====================
+// ============================================
+// 头像选图 + 裁剪模块（独立功能模块）
+// 小程序端：chooseMedia 选图 → 预压缩 → AvatarCropper 裁剪 → canvas 输出 200x200
+// H5 端：chooseMedia 选图 → canvas 等比缩放输出 dataURL（无裁剪交互）
+// ============================================
+import Taro from '@tarojs/taro'
+
+const isWx = process.env.TARO_ENV === 'weapp'
+
+// 裁剪输出尺寸与体积上限
+const OUT_SIZE = 200
+const MAX_BASE64_LEN = 200 * 1024
+
+export function readBase64Wx(filePath: string): Promise&lt;string&gt; {
+  return new Promise((resolve, reject) =&gt; {
+    const fs = Taro.getFileSystemManager()
+    fs.readFile({
+      filePath,
+      encoding: 'base64',
+      success: (res: any) =&gt; resolve(String(res.data || '')),
+      fail: (err: any) =&gt; reject(new Error((err &amp;&amp; err.errMsg) || '读取图片失败'))
+    })
+  })
+}
+
+/** 源图坐标下的裁剪区域（像素） */
+export interface CropRect {
+  sx: number
+  sy: number
+  sw: number
+  sh: number
+}
+
+/** 选头像源图：小程序返回本地临时路径（已预压到 720px 宽）；H5 直接返回 dataURL */</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 51 页 / 共 60 页</div>
+<pre>export async function pickAvatarImage(): Promise&lt;string&gt; {
+  const res = await Taro.chooseMedia({
+    count: 1,
+    mediaType: ['image'],
+    sourceType: ['album', 'camera'],
+    sizeType: ['compressed']
+  })
+  const file = res.tempFiles &amp;&amp; res.tempFiles[0]
+  if (!file || !file.tempFilePath) throw new Error('未选择图片')
+  if (!isWx) return compressH5(file.tempFilePath)
+  let path = file.tempFilePath
+  try {
+    // 先把大图等比压到 720px 宽，避免几千像素原图拖卡裁剪层
+    const c = await Taro.compressImage({ src: path, compressedWidth: 720 })
+    if (c &amp;&amp; c.tempFilePath) path = c.tempFilePath
+  } catch {
+    /* 低版本基础库不支持 compressedWidth，用原图 */
+  }
+  return path
+}
+
+/** H5：图片对象 + canvas 等比缩放到 480px 内，JPEG 0.8 导出 */
+function compressH5(src: string): Promise&lt;string&gt; {
+  return new Promise((resolve, reject) =&gt; {
+    const img = new Image()
+    img.onload = () =&gt; {
+      try {
+        const scale = Math.min(1, 480 / Math.max(img.width, img.height))
+        const w = Math.max(1, Math.round(img.width * scale))
+        const h = Math.max(1, Math.round(img.height * scale))
+        const canvas = document.createElement('canvas')
+        canvas.width = w
+        canvas.height = h
+        const ctx = canvas.getContext('2d')
+        if (!ctx) throw new Error('画布不可用')
+        ctx.drawImage(img, 0, 0, w, h)
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.8)
+        if (dataUrl.length &gt; MAX_BASE64_LEN) throw new Error('图片过大，请换一张小一点的')
+        resolve(dataUrl)
+      } catch (e: any) {
+        reject(new Error((e &amp;&amp; e.message) || '图片处理失败'))
+      }
+    }
+    img.onerror = () =&gt; reject(new Error('图片读取失败'))
+    img.src = src
+  })
+}
+
+/**
+ * 小程序端：按源图坐标把选区裁剪为 size x size JPEG dataURL</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 52 页 / 共 60 页</div>
+<pre> * 依赖页面级隐藏 Canvas（type=2d, id=avatarCropCanvas）
+ */
+export function cropWeapp(src: string, rect: CropRect, size: number = 200): Promise&lt;string&gt; {
+  const OUT_SIZE = size
+  return new Promise((resolve, reject) =&gt; {
+    const query = Taro.createSelectorQuery()
+    query
+      .select('#avatarCropCanvas')
+      .fields({ node: true, size: true })
+      .exec((res: any) =&gt; {
+        const canvas = res &amp;&amp; res[0] &amp;&amp; res[0].node
+        if (!canvas) {
+          reject(new Error('画布初始化失败'))
+          return
+        }
+        canvas.width = OUT_SIZE
+        canvas.height = OUT_SIZE
+        const ctx = canvas.getContext('2d')
+        const img = canvas.createImage()
+        img.onload = () =&gt; {
+          try {
+            ctx.clearRect(0, 0, OUT_SIZE, OUT_SIZE)
+            ctx.drawImage(
+              img,
+              rect.sx,
+              rect.sy,
+              rect.sw,
+              rect.sh,
+              0,
+              0,
+              OUT_SIZE,
+              OUT_SIZE
+            )
+            Taro.canvasToTempFilePath({
+              canvas,
+              fileType: 'jpg',
+              quality: 0.85,
+              success: (r: any) =&gt; {
+                readBase64Wx(r.tempFilePath)
+                  .then(b64 =&gt; {
+                    if (b64.length &gt; MAX_BASE64_LEN) {
+                      reject(new Error('选区过大，请缩小选区重试'))
+                      return
+                    }
+                    resolve(`data:image/jpeg;base64,${b64}`)
+                  })
+                  .catch(reject)
+              },
+              fail: (e: any) =&gt; reject(new Error((e &amp;&amp; e.errMsg) || '裁剪失败'))
+            } as any)</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 53 页 / 共 60 页</div>
+<pre>          } catch (e: any) {
+            reject(new Error((e &amp;&amp; e.message) || '裁剪失败'))
+          }
+        }
+        img.onerror = () =&gt; reject(new Error('图片加载失败'))
+        img.src = src
+      })
+  })
+}
+
+// ==================== src/services/sticker.ts ====================
+// ============================================
+// 表情包选图 + 压缩模块（独立功能模块）
+// 小程序端：chooseMedia 相册选图 → compressImage 预压 → base64（按文件头判断 mime）
+// H5 端：chooseMedia（blob url）→ canvas 等比缩放导出 dataURL
+// ============================================
+import Taro from '@tarojs/taro'
+
+const isWx = process.env.TARO_ENV === 'weapp'
+
+const STICKER_MAX_SIDE = 320
+const MAX_BASE64_LEN = 150 * 1024
+
+/** 相册选表情包图：小程序返回本地临时路径（预压 720px，交由页面裁剪层框选）；H5 直接返回压缩 dataURL */
+export async function pickStickerImage(): Promise&lt;string&gt; {
+  const res = await Taro.chooseMedia({
+    count: 1,
+    mediaType: ['image'],
+    sourceType: ['album'],
+    sizeType: ['compressed']
+  })
+  const file = res.tempFiles &amp;&amp; res.tempFiles[0]
+  if (!file || !file.tempFilePath) throw new Error('未选择图片')
+  if (!isWx) return compressH5Sticker(file.tempFilePath)
+
+  let path = file.tempFilePath
+  try {
+    const c = await Taro.compressImage({ src: path, compressedWidth: 720 })
+    if (c &amp;&amp; c.tempFilePath) path = c.tempFilePath
+  } catch {
+    /* 低版本基础库不支持 compressedWidth，用原图 */
+  }
+  return path
+}
+
+/** H5：等比缩放到 320px 内，JPEG 0.6 导出 */
+function compressH5Sticker(src: string): Promise&lt;string&gt; {
+  return new Promise((resolve, reject) =&gt; {
+    const img = new Image()
+    img.onload = () =&gt; {</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 54 页 / 共 60 页</div>
+<pre>      try {
+        const scale = Math.min(1, STICKER_MAX_SIDE / Math.max(img.width, img.height))
+        const w = Math.max(1, Math.round(img.width * scale))
+        const h = Math.max(1, Math.round(img.height * scale))
+        const canvas = document.createElement('canvas')
+        canvas.width = w
+        canvas.height = h
+        const ctx = canvas.getContext('2d')
+        if (!ctx) throw new Error('画布不可用')
+        ctx.drawImage(img, 0, 0, w, h)
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.6)
+        if (dataUrl.length &gt; MAX_BASE64_LEN) throw new Error('图片过大，请换一张小一点的表情')
+        resolve(dataUrl)
+      } catch (e: any) {
+        reject(new Error((e &amp;&amp; e.message) || '图片处理失败'))
+      }
+    }
+    img.onerror = () =&gt; reject(new Error('图片读取失败'))
+    img.src = src
+  })
+}
+
+// ==================== src/components/AvatarCropper/index.tsx ====================
+import React, { useState, useEffect, useRef } from 'react'
+import { View, Text, Image, MovableArea, MovableView } from '@tarojs/components'
+import Taro from '@tarojs/taro'
+import type { CropRect } from '@/services/avatar'
+import styles from './index.module.scss'
+
+interface Props {
+  /** 待裁剪的本地临时图片路径；为空表示不显示 */
+  src: string
+  /** 选框下方的提示文案（默认头像场景文案） */
+  title?: string
+  onCancel: () =&gt; void
+  /** 确认裁剪，回传源图坐标下的选区 */
+  onConfirm: (rect: CropRect) =&gt; void
+}
+
+/**
+ * 头像裁剪层（纯 UI + 几何计算）
+ * 图片可拖动、双指缩放，中央正方形为头像选区
+ * 裁剪画布由页面持有（见 mine 页 avatarCropCanvas），此处只算选区
+ */
+const AvatarCropper: React.FC&lt;Props&gt; = ({ src, title, onCancel, onConfirm }) =&gt; {
+  const [imgInfo, setImgInfo] = useState({ srcW: 1, srcH: 1, dispW: 0, dispH: 0 })
+  const [ready, setReady] = useState(false)
+  const [busy, setBusy] = useState(false)
+  // movable-view 位置用 ref 跟踪，避免拖动过程频繁重渲染
+  const posRef = useRef({ x: 0, y: 0, scale: 1 })</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 55 页 / 共 60 页</div>
+<pre>
+  const win = Taro.getSystemInfoSync()
+  const frameW = win.windowWidth
+  const boxH = Math.round(win.windowHeight * 0.72)
+  const R = Math.round(frameW * 0.72) // 正方形选框边长
+
+  useEffect(() =&gt; {
+    if (!src) return
+    setReady(false)
+    setBusy(false)
+    posRef.current = { x: 0, y: 0, scale: 1 }
+    Taro.getImageInfo({ src })
+      .then(info =&gt; {
+        const dispW = frameW
+        const dispH = (frameW * info.height) / info.width
+        setImgInfo({ srcW: info.width, srcH: info.height, dispW, dispH })
+        // 初始位置：图片水平贴左、垂直居中
+        posRef.current = { x: 0, y: Math.round((boxH - dispH) / 2), scale: 1 }
+        setReady(true)
+      })
+      .catch(() =&gt; onCancel())
+  }, [src])
+
+  const handleChange = (e: any) =&gt; {
+    posRef.current.x = e.detail.x
+    posRef.current.y = e.detail.y
+  }
+
+  const handleScale = (e: any) =&gt; {
+    posRef.current.x = e.detail.x
+    posRef.current.y = e.detail.y
+    posRef.current.scale = e.detail.scale
+  }
+
+  const confirm = () =&gt; {
+    if (busy || !ready) return
+    setBusy(true)
+    try {
+      const { srcW, srcH, dispW, dispH } = imgInfo
+      const { x, y, scale: s } = posRef.current
+      // 选框左上角相对图片显示区左上角的偏移
+      const bx = frameW / 2 - R / 2 - x
+      const by = boxH / 2 - R / 2 - y
+      // 显示像素 → 源图像素
+      const k = srcW / (dispW * s)
+      let sw = R * k
+      // 不超出源图
+      if (sw &gt; Math.min(srcW, srcH)) sw = Math.min(srcW, srcH)
+      let sx = bx * k
+      let sy = by * k</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 56 页 / 共 60 页</div>
+<pre>      sx = Math.max(0, Math.min(sx, srcW - sw))
+      sy = Math.max(0, Math.min(sy, srcH - sw))
+      onConfirm({ sx: Math.round(sx), sy: Math.round(sy), sw: Math.round(sw), sh: Math.round(sw) })
+    } catch (e: any) {
+      Taro.showToast({ title: (e &amp;&amp; e.message) || '裁剪失败', icon: 'none' })
+      setBusy(false)
+    }
+  }
+
+  if (!src || !ready) return null
+
+  return (
+    &lt;View className={styles.mask}&gt;
+      &lt;View className={styles.stage} style={{ height: boxH + 'px' }}&gt;
+        &lt;MovableArea className={styles.area} style={{ height: boxH + 'px' }}&gt;
+          &lt;MovableView
+            className={styles.mover}
+            direction='all'
+            inertia
+            scale
+            scaleMin={0.5}
+            scaleMax={4}
+            x={posRef.current.x}
+            y={posRef.current.y}
+            onChange={handleChange}
+            onScale={handleScale}
+            style={{ width: imgInfo.dispW + 'px', height: imgInfo.dispH + 'px' }}
+          &gt;
+            &lt;Image src={src} mode='scaleToFill' style={{ width: '100%', height: '100%' }} /&gt;
+          &lt;/MovableView&gt;
+        &lt;/MovableArea&gt;
+        {/* 中央正方形选框（不可点击，仅视觉） */}
+        &lt;View className={styles.frame} style={{ width: R + 'px', height: R + 'px' }} /&gt;
+        &lt;Text className={styles.tip}&gt;{title || '拖动或双指缩放，框住你想当头像的部分'}&lt;/Text&gt;
+      &lt;/View&gt;
+      &lt;View className={styles.actions}&gt;
+        &lt;View
+          className={styles.btn}
+          onClick={onCancel}
+        &gt;
+          &lt;Text className={styles.btnCancel}&gt;取消&lt;/Text&gt;
+        &lt;/View&gt;
+        &lt;View
+          className={styles.btn}
+          onClick={confirm}
+        &gt;
+          &lt;Text className={styles.btnOk}&gt;{busy ? '生成中…' : '选好了'}&lt;/Text&gt;
+        &lt;/View&gt;
+      &lt;/View&gt;
+    &lt;/View&gt;</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 57 页 / 共 60 页</div>
+<pre>  )
+}
+
+export default AvatarCropper
+
+// ==================== src/components/AvatarPair/index.tsx ====================
+import React from 'react'
+import { View, Image, Text } from '@tarojs/components'
+import styles from './index.module.scss'
+
+interface AvatarPairProps {
+  myAvatar: string
+  partnerAvatar: string
+  /** 头像尺寸，单位 rpx，默认 120 */
+  size?: number
+}
+
+/** 双头像 + 爱心的情侣标识 */
+const AvatarPair: React.FC&lt;AvatarPairProps&gt; = ({ myAvatar, partnerAvatar, size = 120 }) =&gt; {
+  const avatarStyle = { width: `${size}rpx`, height: `${size}rpx` }
+
+  return (
+    &lt;View className={styles.container}&gt;
+      &lt;Image
+        className={styles.avatar}
+        style={avatarStyle}
+        src={partnerAvatar}
+        mode='aspectFill'
+        onError={() =&gt; console.error('[AvatarPair] 对方头像加载失败:', partnerAvatar)}
+      /&gt;
+      &lt;View className={styles.heart} style={{ width: `${Math.round(size * 0.44)}rpx`, height: `${Math.round(size * 0.44)}rpx` }}&gt;
+        &lt;Text className={styles.heartIcon}&gt;❤&lt;/Text&gt;
+      &lt;/View&gt;
+      &lt;Image
+        className={styles.avatar}
+        style={avatarStyle}
+        src={myAvatar}
+        mode='aspectFill'
+        onError={() =&gt; console.error('[AvatarPair] 我的头像加载失败:', myAvatar)}
+      /&gt;
+    &lt;/View&gt;
+  )
+}
+
+export default AvatarPair
+
+// ==================== src/components/PlanTable/index.tsx ====================
+import React from 'react'
+import { View, Text } from '@tarojs/components'
+import classnames from 'classnames'</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 58 页 / 共 60 页</div>
+<pre>import EmptyState from '@/components/EmptyState'
+import type { PlanDoc, PlanItem } from '@/types'
+import styles from './index.module.scss'
+
+interface PlanTableProps {
+  plan: PlanDoc | null
+  /** 是否可勾选完成（我的计划可勾选，TA 的只读） */
+  editable: boolean
+  onToggle?: (item: PlanItem) =&gt; void
+  emptyText?: string
+  emptyActionText?: string
+  onEmptyAction?: () =&gt; void
+}
+
+/** 今日计划表格：时间 | 事项 | 备注 | 完成 */
+const PlanTable: React.FC&lt;PlanTableProps&gt; = ({
+  plan,
+  editable,
+  onToggle,
+  emptyText = '今天还没有计划',
+  emptyActionText,
+  onEmptyAction
+}) =&gt; {
+  if (!plan || plan.items.length === 0) {
+    return (
+      &lt;View className={styles.card}&gt;
+        &lt;EmptyState icon='📋' title={emptyText} desc='安排好每一段时间，让 TA 安心' actionText={emptyActionText} onAction={onEmptyAction} /&gt;
+      &lt;/View&gt;
+    )
+  }
+
+  const doneCount = plan.items.filter(it =&gt; it.done).length
+
+  const handleToggle = (item: PlanItem) =&gt; {
+    if (!editable || !onToggle) return
+    onToggle(item)
+  }
+
+  return (
+    &lt;View className={styles.card}&gt;
+      &lt;View className={styles.header}&gt;
+        &lt;Text className={styles.title}&gt;{plan.nickname} 的今日计划&lt;/Text&gt;
+        &lt;Text className={styles.progress}&gt;
+          已完成 {doneCount}/{plan.items.length}
+        &lt;/Text&gt;
+      &lt;/View&gt;
+
+      &lt;View className={styles.table}&gt;
+        {/* 表头 */}
+        &lt;View className={classnames(styles.row, styles.headRow)}&gt;</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 59 页 / 共 60 页</div>
+<pre>          &lt;Text className={styles.colTime}&gt;时间&lt;/Text&gt;
+          &lt;Text className={styles.colTitle}&gt;事项&lt;/Text&gt;
+          &lt;Text className={styles.colNote}&gt;备注&lt;/Text&gt;
+          &lt;Text className={styles.colDone}&gt;完成&lt;/Text&gt;
+        &lt;/View&gt;
+        {/* 数据行 */}
+        {plan.items.map(item =&gt; (
+          &lt;View key={item.id} className={classnames(styles.row, item.done &amp;&amp; styles.rowDone)}&gt;
+            &lt;Text className={styles.colTime}&gt;{item.time}&lt;/Text&gt;
+            &lt;Text className={styles.colTitle}&gt;
+              {item.title}
+            &lt;/Text&gt;
+            &lt;Text className={styles.colNote}&gt;{item.note || '—'}&lt;/Text&gt;
+            &lt;View className={styles.colDone}&gt;
+              &lt;View
+                className={classnames(styles.checkbox, item.done &amp;&amp; styles.checked, editable &amp;&amp; styles.clickable)}
+                onClick={() =&gt; handleToggle(item)}
+              &gt;
+                {item.done ? &lt;Text className={styles.checkIcon}&gt;✓&lt;/Text&gt; : null}
+              &lt;/View&gt;
+            &lt;/View&gt;
+          &lt;/View&gt;
+        ))}
+      &lt;/View&gt;
+    &lt;/View&gt;
+  )
+}
+
+export default PlanTable
+
+// ==================== src/components/BindGuide/index.tsx ====================
+import React from 'react'
+import { View, Text } from '@tarojs/components'
+import Taro from '@tarojs/taro'
+import styles from './index.module.scss'
+
+interface BindGuideProps {
+  /** 引导文案 */
+  desc?: string
+}
+
+/** 未绑定伴侣时的引导卡片，点击跳转绑定页 */
+const BindGuide: React.FC&lt;BindGuideProps&gt; = ({ desc = '绑定另一半后，就能一起写计划、发悄悄话啦' }) =&gt; {
+  const goBind = () =&gt; {
+    Taro.navigateTo({ url: '/pages/bind/index' }).catch(err =&gt; {
+      console.error('[BindGuide] 跳转绑定页失败:', err)
+    })
+  }
+
+  return (</pre>
+</div>
+<div class="page">
+<div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;&nbsp;源程序&nbsp;&nbsp;&nbsp;第 60 页 / 共 60 页</div>
+<pre>    &lt;View className={styles.container}&gt;
+      &lt;Text className={styles.icon}&gt;💌&lt;/Text&gt;
+      &lt;Text className={styles.title}&gt;还没有绑定另一半&lt;/Text&gt;
+      &lt;Text className={styles.desc}&gt;{desc}&lt;/Text&gt;
+      &lt;View className={styles.action} onClick={goBind}&gt;
+        &lt;Text className={styles.actionText}&gt;去绑定 TA&lt;/Text&gt;
+      &lt;/View&gt;
+    &lt;/View&gt;
+  )
+}
+
+export default BindGuide
+
+// ==================== src/components/EmptyState/index.tsx ====================
+import React from 'react'
+import { View, Text } from '@tarojs/components'
+import styles from './index.module.scss'
+
+interface EmptyStateProps {
+  /** 展示的 emoji 图标 */
+  icon: string
+  title: string
+  desc?: string
+  actionText?: string
+  onAction?: () =&gt; void
+}
+
+/** 通用空状态组件 */
+const EmptyState: React.FC&lt;EmptyStateProps&gt; = ({ icon, title, desc, actionText, onAction }) =&gt; {
+  return (
+    &lt;View className={styles.container}&gt;
+      &lt;Text className={styles.icon}&gt;{icon}&lt;/Text&gt;
+      &lt;Text className={styles.title}&gt;{title}&lt;/Text&gt;
+      {desc ? &lt;Text className={styles.desc}&gt;{desc}&lt;/Text&gt; : null}
+      {actionText &amp;&amp; onAction ? (
+        &lt;View
+          className={styles.action}
+          onClick={() =&gt; {
+            onAction()
+          }}
+        &gt;
+          &lt;Text className={styles.actionText}&gt;{actionText}&lt;/Text&gt;
+        &lt;/View&gt;
+      ) : null}
+    &lt;/View&gt;
+  )
+}
+
+export default EmptyState
+</pre>
+</div>
+
+</body>
+</html>

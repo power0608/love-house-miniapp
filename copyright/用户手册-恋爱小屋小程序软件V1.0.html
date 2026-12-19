@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>恋爱小屋小程序软件 V1.0 用户手册</title>
+<style>
+  @page { size: A4; margin: 22mm 20mm; }
+  body { margin: 0; font-family: "Microsoft YaHei", SimSun, sans-serif; color: #222; font-size: 12pt; line-height: 1.7; }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  .header {
+    font-size: 10pt; color: #666; border-bottom: 1px solid #999;
+    padding-bottom: 4px; margin-bottom: 18px; text-align: center;
+  }
+  h1.cover-title { text-align: center; font-size: 26pt; margin: 90px 0 10px; }
+  .cover-sub { text-align: center; font-size: 14pt; color: #555; margin-bottom: 6px; }
+  .cover-meta { text-align: center; margin-top: 120px; font-size: 12pt; color: #333; line-height: 2.2; }
+  h2 { font-size: 16pt; border-left: 5px solid #ff6b81; padding-left: 10px; margin: 24px 0 12px; }
+  h3 { font-size: 13pt; margin: 18px 0 8px; color: #333; }
+  p, li { font-size: 12pt; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; }
+  th, td { border: 1px solid #bbb; padding: 6px 10px; font-size: 11pt; text-align: left; }
+  th { background: #fdeef0; }
+  .shot {
+    border: 2px dashed #d88; background: #fff7f8; color: #a55;
+    text-align: center; padding: 34px 10px; margin: 10px 0; border-radius: 6px; font-size: 11pt;
+  }
+  .shot-img { text-align: center; margin: 12px 0; }
+  .shot-img img { max-width: 50%; border: 1px solid #ccc; border-radius: 4px; }
+  @media print { .tip { display: none; } }
+  .tip {
+    font-family: "Microsoft YaHei", sans-serif; background: #fff8e1;
+    border: 1px solid #f0c040; padding: 12px 16px; margin: 16px;
+    font-size: 14px; border-radius: 6px;
+  }
+</style>
+</head>
+<body>
+<div class="tip">
+  使用方法：先在正文中所有虚线「截图位置」处插入运行截图（微信开发者工具或手机截图均可，直接复制粘贴到浏览器页面会丢失，建议导出 PDF 前用 Word 替代处理），再按 Ctrl+P → 另存为 PDF → 上传版权中心。
+</div>
+
+<!-- 封面 -->
+<div class="page">
+  <h1 class="cover-title">恋爱小屋小程序软件<br>用户手册</h1>
+  <div class="cover-sub">V1.0</div>
+  <div class="cover-meta">
+    <p>文档版本：V1.0</p>
+    <p>编写日期：2026 年 10 月</p>
+    <p>著作权人：（申请人姓名）</p>
+  </div>
+</div>
+
+<!-- 目录页 -->
+<div class="page">
+  <div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;用户手册</div>
+  <h2>目 录</h2>
+  <p>一、软件概述</p>
+  <p>二、运行环境</p>
+  <p>三、安装与启动</p>
+  <p>四、功能操作说明</p>
+  <p style="padding-left:2em">4.1 用户登录（无感注册）</p>
+  <p style="padding-left:2em">4.2 首页：早安晚安打卡</p>
+  <p style="padding-left:2em">4.3 计划：共同活动计划表</p>
+  <p style="padding-left:2em">4.4 悄悄话：双人私密聊天</p>
+  <p style="padding-left:2em">4.5 我的：绑定伴侣与个人设置</p>
+  <p>五、常见问题</p>
+</div>
+
+<!-- 一、软件概述 -->
+<div class="page">
+  <div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;用户手册</div>
+  <h2>一、软件概述</h2>
+  <p>恋爱小屋小程序软件（以下简称"本软件"）是一款面向情侣双人使用的微信小程序，为情侣双方提供早安晚安打卡、共同活动计划管理、私密悄悄话聊天以及纪念日记录等功能。情侣双方通过邀请码建立一对一绑定关系后，即可在各自手机上实时查看对方的数据，共同记录恋爱生活。</p>
+  <p>本软件采用微信小程序前端 + 云数据库后端的架构，数据在云端加密存储并通过行级安全策略保证仅绑定的情侣双方可见，第三方无法窥探。</p>
+  <h2>二、运行环境</h2>
+  <table>
+    <tr><th>项目</th><th>要求</th></tr>
+    <tr><td>客户端</td><td>微信 8.0 及以上版本的智能手机（iOS / Android）</td></tr>
+    <tr><td>网络</td><td>需要互联网连接（Wi-Fi 或移动数据）</td></tr>
+    <tr><td>后端</td><td>腾讯云 CloudBase 云开发环境（数据库、身份认证服务）</td></tr>
+  </table>
+  <h2>三、安装与启动</h2>
+  <p>本软件无需下载安装。用户在微信内通过搜索小程序名称或扫描小程序码进入。首次进入时软件自动完成注册登录，无需用户手动输入账号密码。</p>
+  <div class="shot-img"><img src="shots/1.png" alt="微信中进入小程序的界面"></div>
+</div>
+
+<!-- 四、功能操作说明 -->
+<div class="page">
+  <div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;用户手册</div>
+  <h2>四、功能操作说明</h2>
+  <h3>4.1 用户登录（无感注册）</h3>
+  <p>用户首次打开本软件时，系统通过微信登录凭证自动识别用户身份并完成注册登录，全程无需授权弹窗和账号密码输入。登录成功后系统自动为用户建立个人档案，生成 6 位专属邀请码。</p>
+  <div class="shot-img"><img src="shots/2.png" alt="首次进入显示正在进入小屋的加载界面"></div>
+  <h3>4.2 首页：早安晚安打卡</h3>
+  <p>首页顶部展示情侣双方头像与"在一起天数"；中部为早安/晚安打卡按钮。点击"说早安"或"说晚安"即完成当日打卡，打卡记录实时同步至对方首页，对方可看到今日谁打过卡。首页下方显示今日计划完成进度摘要与对方最新一条悄悄话速览。</p>
+  <div class="shot-img"><img src="shots/3.png" alt="首页整体界面"></div>
+  <div class="shot-img"><img src="shots/4.png" alt="打卡成功后的首页状态"></div>
+</div>
+
+<!-- 计划 -->
+<div class="page">
+  <div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;用户手册</div>
+  <h3>4.3 计划：共同活动计划表</h3>
+  <p>在"计划"页签中，按日期创建活动计划：填写时间、事项与备注后保存。已完成的事项可勾选打钩。情侣双方互相可见对方的计划表，各自当天要做什么一目了然。</p>
+  <div class="shot-img"><img src="shots/5.png" alt="计划页签的计划表列表"></div>
+  <div class="shot-img"><img src="shots/6.png" alt="新建编辑计划的表单页面"></div>
+  <h3>4.4 悄悄话：双人私密聊天</h3>
+  <p>"悄悄话"页签提供仅情侣双方可见的私密聊天：</p>
+  <p>（1）发送消息：在底部输入框输入文字后点击发送，或从表情包面板选择表情/图片发送；</p>
+  <p>（2）已读回执：自己发送的消息下方显示"未读/已读"状态，对方进入悄悄话页面后自动变为"已读"；</p>
+  <p>（3）消息撤回：长按自己发送的消息，5 分钟内可选择撤回，撤回后显示灰色提示"你撤回了一条消息"，并可点击"重新编辑"取回原文继续编辑；</p>
+  <p>（4）表情包：点击输入框旁的表情按钮，可从手机相册选取图片并裁剪收藏为专属表情包；</p>
+  <p>（5）聊天火花：情侣双方在同一天都有互发消息时，页面顶部显示"火焰"图标及连续互发天数，连续天数逐日累加，中断当天会给出提醒。</p>
+  <div class="shot-img"><img src="shots/7.png" alt="悄悄话聊天界面"></div>
+  <div class="shot-img"><img src="shots/8.png" alt="长按消息弹出的撤回操作菜单"></div>
+  <div class="shot-img"><img src="shots/9.png" alt="表情包收藏与选择面板"></div>
+</div>
+
+<!-- 我的 -->
+<div class="page">
+  <div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;用户手册</div>
+  <h3>4.5 我的：绑定伴侣与个人设置</h3>
+  <p>"我的"页签提供以下功能：</p>
+  <p>（1）邀请码：显示并复制本人 6 位专属邀请码，发给对方；</p>
+  <p>（2）绑定伴侣：对方输入邀请码即可完成一对一绑定；绑定成功后首页出现双头像与"在一起天数"。绑定关系严格一对一，已绑定用户无法与第三人建立绑定；</p>
+  <p>（3）给 TA 的备注：为伴侣设置专属备注名，备注将在双方各页面的昵称位置显示；</p>
+  <p>（4）在一起的日期：手动选择"在一起纪念日"日期，首页按该日期计算并展示在一起天数；</p>
+  <p>（5）头像设置：点击个人头像可从手机相册选择图片，通过拖动与缩放裁剪出头像区域后保存。</p>
+  <div class="shot-img"><img src="shots/10.png" alt="我的页面整体界面"></div>
+  <div class="shot-img"><img src="shots/11.png" alt="输入邀请码绑定伴侣的页面"></div>
+  <div class="shot-img"><img src="shots/12.png" alt="头像裁剪界面"></div>
+</div>
+
+<!-- 五、常见问题 -->
+<div class="page">
+  <div class="header">恋爱小屋小程序软件 V1.0&nbsp;&nbsp;用户手册</div>
+  <h2>五、常见问题</h2>
+  <p><b>问：绑定后对方换手机，数据还在吗？</b></p>
+  <p>答：在。所有数据保存在云端数据库，登录身份跟随微信号，换手机登录后数据自动同步。</p>
+  <p><b>问：最多能绑几个人？</b></p>
+  <p>答：严格一对一。绑定后无法再与第三人绑定；与同一人重复绑定不会产生错误。</p>
+  <p><b>问：悄悄话会被第三人看到吗？</b></p>
+  <p>答：不会。数据采用行级安全策略，仅绑定的情侣双方可读写自己的数据。</p>
+  <p><b>问：撤回的消息对方还能看到内容吗？</b></p>
+  <p>答：撤回后对方页面仅显示"对方撤回了一条消息"提示，无法查看原文。</p>
+  <p><b>问：聊天火花中断了怎么办？</b></p>
+  <p>答：火花按自然日统计双方互发行为，中断后连续天数归零，重新开始互发即可从第 1 天重新累计。</p>
+</div>
+
+</body>
+</html>

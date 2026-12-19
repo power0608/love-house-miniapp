@@ -1,0 +1,404 @@
+@use '@/styles/variables.scss' as *;
+
+.container {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: $color-bg-page;
+}
+
+.loadingText {
+  display: block;
+  text-align: center;
+  margin-top: 240rpx;
+  font-size: $font-size-md;
+  color: $color-text-tertiary;
+}
+
+.guideWrap {
+  padding: $spacing-lg $page-padding;
+}
+
+.tipBar {
+  padding: $spacing-sm $page-padding;
+}
+
+.tipText {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+// ========== 聊天火花 ==========
+.streakBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-xs $page-padding $spacing-sm;
+}
+
+.streakBadge {
+  display: flex;
+  align-items: center;
+  background: $color-primary-bg;
+  border-radius: 999rpx;
+  padding: 6rpx 20rpx;
+}
+
+.streakIcon {
+  font-size: 28rpx;
+  margin-right: 6rpx;
+}
+
+.streakNum {
+  font-size: 30rpx;
+  font-weight: $font-weight-semibold;
+  color: $color-primary;
+}
+
+.streakLabel {
+  font-size: $font-size-xs;
+  color: $color-primary;
+  margin-left: 4rpx;
+}
+
+.streakWarn {
+  font-size: $font-size-xs;
+  color: #e67e22;
+}
+
+// ========== 撤回（微信样式：居中小字一行）==========
+.recalledRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $spacing-xs;
+  margin-bottom: $spacing-md;
+}
+
+.recalledText {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.recalledEdit {
+  font-size: $font-size-xs;
+  color: $color-primary;
+}
+
+// ========== 消息流 ==========
+.messageList {
+  flex: 1;
+  height: 0;
+  padding: $spacing-sm $page-padding;
+  box-sizing: border-box;
+}
+
+.emptyWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 120rpx 0;
+}
+
+.emptyIcon {
+  font-size: 80rpx;
+  margin-bottom: $spacing-lg;
+}
+
+.emptyText {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  margin-bottom: $spacing-xs;
+}
+
+.emptyDesc {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+}
+
+.listBottom {
+  height: $spacing-md;
+}
+
+.messageRow {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: $spacing-lg;
+}
+
+.avatarLeft {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: $radius-round;
+  margin-right: $spacing-sm;
+  flex-shrink: 0;
+  background-color: $color-primary-bg;
+}
+
+.avatarRight {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: $radius-round;
+  margin-left: $spacing-sm;
+  flex-shrink: 0;
+  order: 2;
+  background-color: $color-primary-bg;
+}
+
+.bubbleLeft {
+  max-width: 520rpx;
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  border-top-left-radius: $radius-xs;
+  padding: $spacing-md;
+  box-shadow: $shadow-card;
+}
+
+.bubbleRight {
+  max-width: 520rpx;
+  background: linear-gradient(135deg, $color-primary 0%, $color-primary-light 100%);
+  border-radius: $radius-lg;
+  border-top-right-radius: $radius-xs;
+  padding: $spacing-md;
+  box-shadow: $shadow-card;
+  order: 1;
+  margin-left: auto;
+}
+
+.bubbleTextLeft {
+  display: block;
+  font-size: $font-size-md;
+  color: $color-text-primary;
+  line-height: $line-height-normal;
+  word-break: break-all;
+}
+
+.bubbleTextRight {
+  display: block;
+  font-size: $font-size-md;
+  color: $color-text-white;
+  line-height: $line-height-normal;
+  word-break: break-all;
+}
+
+.timeLeft {
+  display: block;
+  margin-top: $spacing-xs;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.timeRight {
+  display: block;
+  margin-top: $spacing-xs;
+  font-size: $font-size-xs;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+// ========== 底部输入区 ==========
+.inputBar {
+  padding: $spacing-sm $page-padding calc(#{$spacing-sm} + env(safe-area-inset-bottom));
+  background: $color-bg-card;
+  box-shadow: $shadow-float;
+}
+
+.quickBar {
+  width: 100%;
+  margin-bottom: $spacing-sm;
+  @include scroll-x-container;
+}
+
+.quickInner {
+  display: inline-flex;
+  gap: $spacing-sm;
+  padding: 4rpx 0;
+}
+
+.quickItem {
+  display: inline-flex;
+  align-items: center;
+  height: 56rpx;
+  padding: 0 $spacing-md;
+  background: $color-primary-bg;
+  border-radius: $radius-round;
+  flex-shrink: 0;
+  transition: all $transition-fast;
+
+  &:active {
+    opacity: 0.8;
+  }
+}
+
+.quickText {
+  font-size: $font-size-sm;
+  color: $color-primary-dark;
+  white-space: nowrap;
+}
+
+.inputRow {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+}
+
+// ========== 表情面板 ==========
+.emojiWrap {
+  margin-bottom: $spacing-sm;
+}
+
+.emojiTabs {
+  display: flex;
+  gap: $spacing-xs;
+  margin-bottom: $spacing-xs;
+}
+
+.emojiTab,
+.emojiTabActive {
+  width: 72rpx;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: $radius-md;
+  background: $color-bg-page;
+}
+
+.emojiTabActive {
+  background: $color-primary-bg;
+}
+
+.emojiTabIcon {
+  font-size: 36rpx;
+  line-height: 1;
+}
+
+.emojiPanel {
+  height: 280rpx;
+  border-radius: $radius-md;
+  background: $color-bg-page;
+}
+
+.emojiGrid {
+  display: flex;
+  flex-wrap: wrap;
+  padding: $spacing-xs;
+}
+
+.emojiItem {
+  width: 12.5%;
+  height: 92rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.emojiChar {
+  font-size: 48rpx;
+  line-height: 1;
+}
+
+// 表情包收藏网格
+.stickerGrid {
+  display: flex;
+  flex-wrap: wrap;
+  padding: $spacing-sm;
+  gap: $spacing-sm;
+}
+
+.stickerAdd {
+  width: 144rpx;
+  height: 144rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: $radius-md;
+  background: $color-bg-card;
+  box-sizing: border-box;
+}
+
+.stickerAddIcon {
+  font-size: 56rpx;
+  color: $color-text-tertiary;
+}
+
+.stickerItem {
+  width: 144rpx;
+  height: 144rpx;
+  border-radius: $radius-md;
+  background: $color-bg-card;
+}
+
+.stickerEmpty {
+  display: block;
+  text-align: center;
+  padding: $spacing-lg 0;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+// 消息里的图片表情
+.msgImage {
+  display: block;
+  width: 240rpx;
+  border-radius: $radius-md;
+}
+
+.emojiBtn,
+.emojiBtnActive {
+  width: 64rpx;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: $radius-round;
+  background: $color-bg-page;
+}
+
+.emojiBtnActive {
+  background: $color-primary-bg;
+}
+
+.emojiBtnIcon {
+  font-size: 40rpx;
+  line-height: 1;
+}
+
+.input {
+  flex: 1;
+  height: $button-height-md;
+  background: $color-bg-page;
+  border-radius: $radius-round;
+  padding: 0 $spacing-lg;
+  font-size: $font-size-md;
+  color: $color-text-primary;
+}
+
+.placeholder {
+  color: $color-text-disabled;
+}
+
+.sendButton {
+  min-width: 128rpx;
+  height: $button-height-md;
+  background: linear-gradient(135deg, $color-primary 0%, $color-primary-light 100%);
+  border-radius: $radius-button;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all $transition-base;
+
+  &:active {
+    opacity: 0.9;
+    transform: scale(0.96);
+  }
+}
+
+.sendText {
+  font-size: $font-size-md;
+  font-weight: $font-weight-medium;
+  color: $color-text-white;
+  white-space: nowrap;
+}

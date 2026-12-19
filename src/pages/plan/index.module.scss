@@ -1,0 +1,118 @@
+@use '@/styles/variables.scss' as *;
+
+.container {
+  min-height: 100vh;
+  padding: $spacing-md $page-padding $spacing-xl;
+  box-sizing: border-box;
+}
+
+.loadingText {
+  display: block;
+  text-align: center;
+  margin-top: 240rpx;
+  font-size: $font-size-md;
+  color: $color-text-tertiary;
+}
+
+.dateBar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: $spacing-md 0;
+}
+
+.dateText {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.dateTip {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+// 切换栏
+.tabBar {
+  display: flex;
+  background: $color-bg-card;
+  border-radius: $radius-round;
+  padding: 8rpx;
+  margin-bottom: $spacing-md;
+  box-shadow: $shadow-card;
+}
+
+.tabItem {
+  flex: 1;
+  height: 64rpx;
+  border-radius: $radius-round;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all $transition-base;
+}
+
+.tabItemActive {
+  flex: 1;
+  height: 64rpx;
+  border-radius: $radius-round;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, $color-primary 0%, $color-primary-light 100%);
+}
+
+.tabText {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+  white-space: nowrap;
+}
+
+.tabTextActive {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-text-white;
+  white-space: nowrap;
+}
+
+// 底部操作
+.bottomBar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: $spacing-md $page-padding calc(#{$spacing-lg} + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(255, 245, 246, 0) 0%, $color-bg-page 40%);
+}
+
+.editButton {
+  width: 100%;
+  height: $button-height-lg;
+  background: linear-gradient(135deg, $color-primary 0%, $color-primary-light 100%);
+  border-radius: $radius-button;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: $shadow-float;
+  transition: all $transition-base;
+
+  &:active {
+    opacity: 0.9;
+    transform: scale(0.98);
+  }
+}
+
+.editButtonText {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-medium;
+  color: $color-text-white;
+}
+
+.partnerTip {
+  display: block;
+  text-align: center;
+  margin-top: $spacing-lg;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  padding-bottom: $spacing-xl;
+}

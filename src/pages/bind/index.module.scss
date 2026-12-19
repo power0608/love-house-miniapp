@@ -1,0 +1,149 @@
+@use '@/styles/variables.scss' as *;
+
+.container {
+  min-height: 100vh;
+  padding: $spacing-lg $page-padding $spacing-xl;
+  box-sizing: border-box;
+}
+
+.codeCard,
+.bindCard {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
+  padding: $spacing-xl 32rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.codeTitle,
+.bindTitle {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  margin-bottom: $spacing-sm;
+}
+
+.codeDesc,
+.bindDesc {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+  margin-bottom: $spacing-lg;
+  text-align: center;
+}
+
+.codeBox {
+  width: 100%;
+  height: 160rpx;
+  background: $color-primary-bg;
+  border-radius: $radius-lg;
+  border: 2rpx dashed $color-primary-light;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: $spacing-lg;
+}
+
+.codeValue {
+  font-size: 72rpx;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+  letter-spacing: 12rpx;
+}
+
+.copyButton {
+  width: 100%;
+  height: $button-height-md;
+  background: linear-gradient(135deg, $color-primary 0%, $color-primary-light 100%);
+  border-radius: $radius-button;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all $transition-base;
+
+  &:active {
+    opacity: 0.9;
+    transform: scale(0.98);
+  }
+}
+
+.copyButtonText {
+  font-size: $font-size-md;
+  font-weight: $font-weight-medium;
+  color: $color-text-white;
+}
+
+.dividerRow {
+  display: flex;
+  align-items: center;
+  padding: $spacing-xl 0;
+}
+
+.dividerLine {
+  flex: 1;
+  height: 1rpx;
+  background: $color-border;
+}
+
+.dividerText {
+  margin: 0 $spacing-lg;
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+}
+
+.bindCard {
+  align-items: stretch;
+}
+
+.bindTitle,
+.bindDesc {
+  text-align: center;
+}
+
+.codeInput {
+  height: $button-height-lg;
+  background: $color-bg-page;
+  border-radius: $radius-lg;
+  padding: 0 $spacing-lg;
+  font-size: $font-size-lg;
+  color: $color-text-primary;
+  text-align: center;
+  letter-spacing: 8rpx;
+  margin-bottom: $spacing-lg;
+  box-sizing: border-box;
+}
+
+.placeholder {
+  color: $color-text-disabled;
+  letter-spacing: normal;
+}
+
+.bindButton {
+  width: 100%;
+  height: $button-height-md;
+  background: linear-gradient(135deg, $color-night 0%, $color-night-light 100%);
+  border-radius: $radius-button;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all $transition-base;
+
+  &:active {
+    opacity: 0.9;
+    transform: scale(0.98);
+  }
+}
+
+.bindButtonText {
+  font-size: $font-size-md;
+  font-weight: $font-weight-medium;
+  color: $color-text-white;
+}
+
+.bindTip {
+  margin-top: $spacing-lg;
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  text-align: center;
+}

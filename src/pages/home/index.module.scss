@@ -1,0 +1,228 @@
+@use '@/styles/variables.scss' as *;
+
+.container {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #ffdde3 0%, rgba(255, 245, 246, 0) 320rpx), $color-bg-page;
+  display: flex;
+  flex-direction: column;
+}
+
+.loadingText {
+  display: block;
+  text-align: center;
+  margin-top: 240rpx;
+  font-size: $font-size-md;
+  color: $color-text-tertiary;
+}
+
+// ========== 顶部 ==========
+.header {
+  padding: 40rpx $page-padding 48rpx;
+}
+
+.appName {
+  display: block;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: $color-primary-dark;
+  margin-bottom: 40rpx;
+}
+
+.headerBind {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48rpx 0;
+}
+
+.headerBindText {
+  font-size: $font-size-md;
+  color: $color-text-secondary;
+}
+
+.headerMain {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.days {
+  margin-top: $spacing-lg;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.daysNumber {
+  display: flex;
+  align-items: baseline;
+  margin: $spacing-xs 0;
+}
+
+.daysValue {
+  font-size: 88rpx;
+  font-weight: $font-weight-bold;
+  color: $color-primary;
+  line-height: 1.2;
+}
+
+.daysUnit {
+  margin-left: $spacing-xs;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-medium;
+  color: $color-primary;
+}
+
+.todayText {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+}
+
+// ========== 内容区 ==========
+.body {
+  flex: 1;
+  padding: 0 $page-padding $spacing-xl;
+  display: flex;
+  flex-direction: column;
+}
+
+// 早安晚安打卡卡
+.checkinCard {
+  display: flex;
+  gap: $spacing-md;
+  margin-bottom: $spacing-md;
+}
+
+.checkinItem {
+  flex: 1;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  transition: all $transition-base;
+  box-shadow: $shadow-card;
+
+  &:active {
+    opacity: 0.9;
+    transform: scale(0.98);
+  }
+
+  &:first-child {
+    background: linear-gradient(135deg, #ffb864 0%, #ffa940 100%);
+  }
+
+  &:last-child {
+    background: linear-gradient(135deg, #8b97ff 0%, #6c7bff 100%);
+  }
+}
+
+.checkinIcon {
+  font-size: 56rpx;
+  line-height: 1.2;
+  margin-bottom: $spacing-sm;
+}
+
+.checkinTitle {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-semibold;
+  color: $color-text-white;
+  margin-bottom: $spacing-xs;
+}
+
+.checkinStatus {
+  font-size: $font-size-sm;
+  color: rgba(255, 255, 255, 0.95);
+  margin-bottom: $spacing-xs;
+  white-space: nowrap;
+}
+
+.checkinPartner {
+  font-size: $font-size-xs;
+  color: rgba(255, 255, 255, 0.75);
+  white-space: nowrap;
+}
+
+// 通用分区卡片
+.sectionCard {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
+  padding: $spacing-lg 32rpx;
+  margin-bottom: $spacing-md;
+  transition: all $transition-base;
+
+  &:active {
+    opacity: 0.92;
+    transform: scale(0.99);
+  }
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $spacing-md;
+}
+
+.sectionTitle {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.sectionMore {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+}
+
+// 计划摘要
+.planGrid {
+  display: flex;
+  gap: $spacing-md;
+}
+
+.planCell {
+  flex: 1;
+  background: $color-primary-bg;
+  border-radius: $radius-md;
+  padding: $spacing-md;
+  display: flex;
+  flex-direction: column;
+}
+
+.planLabel {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  margin-bottom: $spacing-xs;
+  @include text-ellipsis;
+}
+
+.planValue {
+  font-size: $font-size-md;
+  font-weight: $font-weight-medium;
+  color: $color-primary-dark;
+}
+
+// 悄悄话预览
+.whisperPreview {
+  display: flex;
+  flex-direction: column;
+}
+
+.whisperFrom {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  margin-bottom: $spacing-xs;
+}
+
+.whisperContent {
+  font-size: $font-size-md;
+  color: $color-text-primary;
+  line-height: $line-height-normal;
+  @include text-ellipsis-multi(2);
+}
+
+.whisperEmpty {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+}
